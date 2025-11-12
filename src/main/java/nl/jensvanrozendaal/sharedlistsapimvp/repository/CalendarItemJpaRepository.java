@@ -1,0 +1,24 @@
+package nl.jensvanrozendaal.sharedlistsapimvp.repository;
+
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.CalendarItem;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+public interface CalendarItemJpaRepository extends JpaRepository<CalendarItem, UUID> {
+
+    // Spring Data JPA genereert automatisch de query op basis van de method naam
+    List<CalendarItem> findByTitleContainingIgnoreCase(String title);
+
+    List<CalendarItem> findByDescriptionContainingIgnoreCase(String description);
+
+    // Query voor items die overlappen met het gegeven tijdsbereik
+    @Query("SELECT c FROM CalendarItem c WHERE c.startAt <= :end AND c.endAt >= :start ORDER BY c.startAt")
+    List<CalendarItem> findByRange(@Param("start") Instant start, @Param("end") Instant end);
+}
