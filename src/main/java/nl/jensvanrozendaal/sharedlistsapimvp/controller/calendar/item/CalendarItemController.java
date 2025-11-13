@@ -82,13 +82,16 @@ public class CalendarItemController {
      **/
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        System.out.println("Deleting calendar item with id: %s%n" + id);
         if (service.get(id) == null) {
             return ResponseEntity.notFound().build();
         }
         service.delete(id);
         if (service.get(id) == null) {
+            System.out.println("Calendar item with id: %s%n" + id + " was deleted");
             return ResponseEntity.noContent().build();
         }
+        System.out.println("Calendar item with id: %s%n" + id + " was  NOT  deleted");
         return ResponseEntity.badRequest().build();
     }
 

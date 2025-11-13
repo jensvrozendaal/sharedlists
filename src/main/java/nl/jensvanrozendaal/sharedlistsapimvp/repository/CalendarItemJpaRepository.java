@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -17,6 +18,8 @@ public interface CalendarItemJpaRepository extends JpaRepository<CalendarItem, U
     List<CalendarItem> findByTitleContainingIgnoreCase(String title);
 
     List<CalendarItem> findByDescriptionContainingIgnoreCase(String description);
+
+    Optional<CalendarItem> findById(UUID id);
 
     // Query voor items die overlappen met het gegeven tijdsbereik
     @Query("SELECT c FROM CalendarItem c WHERE c.startAt <= :end AND c.endAt >= :start ORDER BY c.startAt")

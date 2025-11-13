@@ -21,8 +21,7 @@ public class CalendarServiceImpl implements CalendarService {
 
     @Override
     public CalendarItem get(UUID id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Calendar item not found with id: " + id));
+        return repository.findById(id).orElse(null);
     }
 
     @Override
