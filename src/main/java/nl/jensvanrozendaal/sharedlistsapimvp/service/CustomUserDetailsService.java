@@ -26,11 +26,10 @@ public class CustomUserDetailsService implements UserDetailsService {
         if (user == null) {
             throw new UsernameNotFoundException("User not found with username: " + username);
         }
-        return new User(
-                user.getUsername(),
-                user.getPassword(),
-                //user.getAuthorities()
-                Collections.emptyList()
-        );
+        return org.springframework.security.core.userdetails.User
+                .withUsername(user.getUsername())
+                .password(user.getPassword())
+                .authorities(user.getRole()) // bijv. "ROLE_USER"
+                .build();
     }
 }

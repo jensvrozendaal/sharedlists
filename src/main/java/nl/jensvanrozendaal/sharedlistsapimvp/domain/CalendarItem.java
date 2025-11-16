@@ -32,6 +32,10 @@ public class CalendarItem {
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
+    @ManyToOne
+    @JoinColumn(name = "group_id")
+    private Group group;
+
     public CalendarItem() {
     }
 

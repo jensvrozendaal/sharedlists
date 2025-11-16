@@ -50,7 +50,8 @@ public class AuthenticationController {
         final User newUser = new User(
                 null,
                 user.getUsername(),
-                passwordEncoder.encode(user.getPassword())
+                passwordEncoder.encode(user.getPassword()),
+                "ROLE_USER"
         );
         userRepository.save(newUser);
         return "User registered successfully!";
