@@ -11,6 +11,8 @@ public interface CalendarService {
 
     CalendarItem create(String title, String description, Instant start, Instant end);
 
+    CalendarItem update(UUID id, String title, String description, Instant start, Instant end);
+
     List<CalendarItem> findAll();
 
     List<CalendarItem> findInRange(Instant from, Instant to);

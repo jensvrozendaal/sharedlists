@@ -12,7 +12,7 @@ import java.util.UUID;
 @Getter
 @Setter
 public class CalendarItem {
-
+    
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

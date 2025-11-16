@@ -110,19 +110,17 @@ public class CalendarItemController {
     /**
      * Update calendar item
      * Example:<br>
-     * PUT /api/calendar/item?from=2023-01-01T00:00:00Z&to=2023-12-31T23:59:59Z
+     * PUT /api/calendar/item/67e08da0-379d-4822-9d3b-0ae67ccede46
      **/
     @PutMapping("/{id}")
     public ResponseEntity<CalendarItemResponse> update(@PathVariable UUID id, @Valid @RequestBody CalendarItemRequest body) {
         if (service.get(id) == null) {
             return ResponseEntity.notFound().build();
         }
-        CalendarItem updated = service.create(
+        CalendarItem updated = service.update(id,
                 body.title(), body.description(), body.startAt(), body.endAt()
         );
         CalendarItemResponse response = CalendarItemMapper.toResponse(updated);
-        return ResponseEntity
-                .created(URI.create("/api/calendar/item/" + response.id()))
-                .body(response);
+        return ResponseEntity.ok(response);
     }
 }

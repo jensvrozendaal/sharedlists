@@ -19,6 +19,18 @@ public class CalendarServiceImpl implements CalendarService {
         this.repository = repository;
     }
 
+    public CalendarItem update(UUID id, String title, String description, Instant start, Instant end) {
+        CalendarItem item = get(id);
+        if (item == null) {
+            throw new IllegalArgumentException("Calendar item not found with id: " + id);
+        }
+        item.setTitle(title);
+        item.setDescription(description);
+        item.setStartAt(start);
+        item.setEndAt(end);
+        return repository.save(item);
+    }
+
     @Override
     public CalendarItem get(UUID id) {
         return repository.findById(id).orElse(null);
