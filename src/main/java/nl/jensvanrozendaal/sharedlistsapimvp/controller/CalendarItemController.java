@@ -46,7 +46,7 @@ public class CalendarItemController {
     /**
      * Create a new calendar item for a given group
      */
-    @PostMapping("/groups/{groupId}/calendar/items")
+    @PostMapping("/groups/{groupId}")
     public ResponseEntity<CalendarItemResponse> addForGroup(
             @PathVariable UUID groupId,
             @Valid @RequestBody CalendarItemRequest body
@@ -67,7 +67,7 @@ public class CalendarItemController {
     /**
      * Get all calendar items for a given group, only if current user is a member
      */
-    @GetMapping("/groups/{groupId}/calendar/items/all")
+    @GetMapping("/groups/{groupId}/calendar/item/all")
     public ResponseEntity<List<CalendarItemResponse>> getAllItemsForGroup(@PathVariable UUID groupId) {
 
         Group group = groupService.getById(groupId);
@@ -83,5 +83,12 @@ public class CalendarItemController {
                 .toList();
 
         return ResponseEntity.ok(responses);
+    }
+
+    @DeleteMapping("/{itemId}")
+    public ResponseEntity<Boolean> delItem(@PathVariable UUID itemId) {
+        // Test log "DELETE  item Called!
+        service.delete(itemId);
+        return ResponseEntity.ok(true);
     }
 }
