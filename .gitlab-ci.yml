@@ -18,8 +18,15 @@ test:
   script:
     - ./gradlew test jacocoTestReport
   artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/*.xml           # ⬅️ JUnit XML (GitLab test UI)
+      coverage_report:
+        coverage_format: cobertura
+        path: build/reports/jacoco/test/jacocoTestReport.xml  # ⬅️ Coverage
     paths:
-      - build/reports/jacoco/test/jacocoTestReport.xml
+      - build/reports/tests/                         # ⬅️ HTML test report
+      - build/reports/jacoco/test/                   # ⬅️ Optional, raw coverage HTML
   dependencies:
     - build
 build-sonar:
