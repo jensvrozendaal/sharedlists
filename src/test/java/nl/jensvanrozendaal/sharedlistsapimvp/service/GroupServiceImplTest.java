@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -60,8 +61,13 @@ class GroupServiceImplTest {
     @Test
     void joinGroup_notFound_throws() {
         when(groupRepository.findByJoinCode("NOPE")).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> service.joinGroup("NOPE", new User()));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.joinGroup("NOPE", new User())
+        );
     }
+
 
     @Test
     void getGroupsForUser_filtersByMembership() {
@@ -77,6 +83,10 @@ class GroupServiceImplTest {
     @Test
     void getById_notFound_throws() {
         when(groupRepository.findById(any())).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> service.getById(java.util.UUID.randomUUID()));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.getById(UUID.randomUUID())
+        );
     }
 }
