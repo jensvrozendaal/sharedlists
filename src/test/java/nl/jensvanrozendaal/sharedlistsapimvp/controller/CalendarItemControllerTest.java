@@ -11,17 +11,14 @@ import nl.jensvanrozendaal.sharedlistsapimvp.service.GroupService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.*;
@@ -34,16 +31,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CalendarItemControllerTest {
 
     private MockMvc mockMvc;
-    private ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private CalendarService calendarService;
     private GroupService groupService;
-    private UserRepository userRepository;
 
     @BeforeEach
     void setupAuth() {
         calendarService = Mockito.mock(CalendarService.class);
         groupService = Mockito.mock(GroupService.class);
-        userRepository = Mockito.mock(UserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
         CalendarItemController controller = new CalendarItemController(calendarService, groupService, userRepository);
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         // Support Java 8 time (Instant) serialization

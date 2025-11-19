@@ -19,13 +19,12 @@ import static org.mockito.Mockito.*;
 class GroupServiceImplTest {
 
     private GroupRepository groupRepository;
-    private UserRepository userRepository;
     private GroupServiceImpl service;
 
     @BeforeEach
     void setUp() {
         groupRepository = Mockito.mock(GroupRepository.class);
-        userRepository = Mockito.mock(UserRepository.class);
+        UserRepository userRepository = Mockito.mock(UserRepository.class);
         service = new GroupServiceImpl(groupRepository, userRepository);
     }
 
@@ -35,7 +34,6 @@ class GroupServiceImplTest {
         when(groupRepository.existsByJoinCode(anyString())).thenReturn(false);
         ArgumentCaptor<Group> captor = ArgumentCaptor.forClass(Group.class);
 
-        Group saved = new Group();
         when(groupRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         Group result = service.createGroup("My Group", owner);
