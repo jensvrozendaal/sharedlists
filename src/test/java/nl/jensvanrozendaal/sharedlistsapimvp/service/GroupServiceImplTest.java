@@ -1,0 +1,84 @@
+package nl.jensvanrozendaal.sharedlistsapimvp.service;
+
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
+import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupRepository;
+import nl.jensvanrozendaal.sharedlistsapimvp.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
+
+class GroupServiceImplTest {
+
+    private GroupRepository groupRepository;
+    private UserRepository userRepository;
+    private GroupServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        groupRepository = Mockito.mock(GroupRepository.class);
+        userRepository = Mockito.mock(UserRepository.class);
+        service = new GroupServiceImpl(groupRepository, userRepository);
+    }
+
+    @Test
+    void createGroup_generatesJoinCode_addsOwner_andSaves() {
+        User owner = new User(null, "alice", "pw", "ROLE_USER");
+        when(groupRepository.existsByJoinCode(anyString())).thenReturn(false);
+        ArgumentCaptor<Group> captor = ArgumentCaptor.forClass(Group.class);
+
+        Group saved = new Group();
+        when(groupRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        Group result = service.createGroup("My Group", owner);
+
+        verify(groupRepository).save(captor.capture());
+        Group toSave = captor.getValue();
+        assertThat(toSave.getName()).isEqualTo("My Group");
+        assertThat(toSave.getUsers()).contains(owner);
+        assertThat(toSave.getJoinCode()).isNotBlank();
+        assertThat(result.getJoinCode()).isEqualTo(toSave.getJoinCode());
+    }
+
+    @Test
+    void joinGroup_happyPath_addsUser() {
+        Group g = new Group();
+        g.setUsers(new java.util.HashSet<>());
+        when(groupRepository.findByJoinCode("CODE")).thenReturn(Optional.of(g));
+        User user = new User(null, "bob", "pw", "ROLE_USER");
+
+        Group res = service.joinGroup("CODE", user);
+        assertThat(res.getUsers()).contains(user);
+    }
+
+    @Test
+    void joinGroup_notFound_throws() {
+        when(groupRepository.findByJoinCode("NOPE")).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> service.joinGroup("NOPE", new User()));
+    }
+
+    @Test
+    void getGroupsForUser_filtersByMembership() {
+        User u = new User(null, "alice", "pw", "ROLE_USER");
+        Group g1 = new Group(); g1.setUsers(new java.util.HashSet<>(List.of(u)));
+        Group g2 = new Group(); g2.setUsers(new java.util.HashSet<>());
+        when(groupRepository.findAll()).thenReturn(List.of(g1, g2));
+
+        List<Group> groups = service.getGroupsForUser(u);
+        assertThat(groups).containsExactly(g1);
+    }
+
+    @Test
+    void getById_notFound_throws() {
+        when(groupRepository.findById(any())).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> service.getById(java.util.UUID.randomUUID()));
+    }
+}
