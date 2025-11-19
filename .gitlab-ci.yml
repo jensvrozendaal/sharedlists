@@ -15,16 +15,17 @@ build:
 
 test:
   stage: test
-  image: gradle:8.5-jdk21
   script:
     - ./gradlew test jacocoTestReport
   artifacts:
     paths:
       - build/reports/jacoco/test/jacocoTestReport.xml
+    dependencies:
+      - build
 build-sonar:
   stage: build-sonar
-
-
+  dependencies:
+    - test
   cache:
     policy: pull-push
     key: "sonar-cache-$CI_COMMIT_REF_SLUG"

@@ -73,6 +73,7 @@ tasks.jacocoTestReport {
     }
 }
 
+
 // Zorg dat jacoco draait na de tests
 tasks.test {
     finalizedBy(tasks.jacocoTestReport)
