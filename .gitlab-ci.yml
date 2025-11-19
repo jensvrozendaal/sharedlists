@@ -15,6 +15,7 @@ build:
 
 test:
   stage: test
+  image: gradle:8.5-jdk21
   script:
     - ./gradlew test jacocoTestReport
   artifacts:
@@ -31,6 +32,7 @@ test:
     - build
 build-sonar:
   stage: build-sonar
+  image: gradle:8.5-jdk21
   dependencies:
     - test
   cache:
