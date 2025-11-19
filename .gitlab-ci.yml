@@ -1,0 +1,63 @@
+stages:
+  - build
+  - test
+  - build-sonar
+
+variables:
+  # Zorgt ervoor dat Gradle niet steeds alles opnieuw downloadt
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+build:
+  stage: build
+  image: gradle:8.5-jdk21
+  script:
+    - ./gradlew assemble
+
+test:
+  stage: test
+  image: gradle:8.5-jdk21
+  script:
+    - ./gradlew test jacocoTestReport
+  artifacts:
+    paths:
+      - build/reports/jacoco/test/jacocoTestReport.xml
+build-sonar:
+  stage: build-sonar
+
+
+  cache:
+    policy: pull-push
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+
+  script: gradle sonar
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == 'master'
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == 'develop'
+
+#sonarqube-check:
+#  stage: sonarqube-check
+#  image: gradle:8.5-jdk21
+#  variables:
+#    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Definieert de locatie van de analyse cache
+#    GIT_DEPTH: "0"  # Vertelt git om alle branches/commits op te halen zodat SonarQube de historie heeft
+#  cache:
+#    key: "${CI_JOB_NAME}"
+#    paths:
+#      - .sonar/cache
+#  script:
+#    - ./gradlew sonar
+#  needs:
+#    - job: test
+#      artifacts: true
+#  allow_failure: true
+#  only:
+#    - merge_requests
+#    - master
+#    - main
+#    - develop

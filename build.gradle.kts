@@ -3,6 +3,8 @@ plugins {
     id("org.springframework.boot") version "3.5.5"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.graalvm.buildtools.native") version "0.10.6"
+    id("org.sonarqube") version "7.0.1.6134" // Controleer voor de zekerheid de laatste versie
+    id("jacoco")
 }
 
 group = "nl.jensvanrozendaal"
@@ -53,4 +55,27 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+sonar {
+    properties {
+        property("sonar.projectKey", "I558771_sharedlists_7cdddd3e-d1f0-497f-8106-071b4e346699" )
+        property("sonar.projectName", "SharedLists" )
+        property("sonar.qualitygate.wait", true )
+    }
+}
+
+tasks.jacocoTestReport {
+    reports {
+        xml.required.set(true)
+    }
+}
+
+// Zorg dat jacoco draait na de tests
+tasks.test {
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
 }
