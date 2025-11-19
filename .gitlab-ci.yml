@@ -1,73 +1,80 @@
+# -----------------------------------------
+# SharedLists CI/CD Pipeline
+# Optimized for speed, caching, Sonar, clarity, and maintainability
+# -----------------------------------------
+
 stages:
   - build
   - test
-  - build-sonar
+  - sonar
+
+default:
+  image: gradle:8.5-jdk21
+  before_script:
+    - chmod +x gradlew
+  tags:
+    - docker
 
 variables:
-  # Zorgt ervoor dat Gradle niet steeds alles opnieuw downloadt
+  # Prevent Gradle from running a daemon inside CI (saves RAM)
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
+  # Location for SonarQube cache
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  policy: pull-push
+  paths:
+    - .gradle/
+    - .sonar/cache
+
+
+# -----------------------------------------
+# 1) Build job
+# -----------------------------------------
 build:
   stage: build
-  image: gradle:8.5-jdk21
   script:
     - ./gradlew assemble
+  artifacts:
+    paths:
+      - build/libs/
 
+
+# -----------------------------------------
+# 2) Test + Coverage + JUnit Reports
+# -----------------------------------------
 test:
   stage: test
-  image: gradle:8.5-jdk21
   script:
     - ./gradlew test jacocoTestReport
+  dependencies:
+    - build
   artifacts:
     when: always
     reports:
-      junit: build/test-results/test/*.xml           # ⬅️ JUnit XML (GitLab test UI)
+      junit: build/test-results/test/*.xml
       coverage_report:
         coverage_format: cobertura
-        path: build/reports/jacoco/test/jacocoTestReport.xml  # ⬅️ Coverage
+        path: build/reports/jacoco/test/jacocoTestReport.xml
     paths:
-      - build/reports/tests/                         # ⬅️ HTML test report
-      - build/reports/jacoco/test/                   # ⬅️ Optional, raw coverage HTML
-  dependencies:
-    - build
-build-sonar:
-  stage: build-sonar
-  image: gradle:8.5-jdk21
+      - build/reports/tests/
+      - build/reports/jacoco/test/
+
+
+# -----------------------------------------
+# 3) SonarQube Analysis
+# -----------------------------------------
+sonar:
+  stage: sonar
+  script:
+    - ./gradlew sonar --stacktrace
   dependencies:
     - test
-  cache:
-    policy: pull-push
-    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
-    paths:
-      - "${SONAR_USER_HOME}/cache"
-      - sonar-scanner/
-
-  script: ./gradlew sonar
-  allow_failure: true
+  allow_failure: true   # Recommended: Sonar errors do not break CI
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'master'
     - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_COMMIT_BRANCH == 'master'
     - if: $CI_COMMIT_BRANCH == 'develop'
-
-#sonarqube-check:
-#  stage: sonarqube-check
-#  image: gradle:8.5-jdk21
-#  variables:
-#    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Definieert de locatie van de analyse cache
-#    GIT_DEPTH: "0"  # Vertelt git om alle branches/commits op te halen zodat SonarQube de historie heeft
-#  cache:
-#    key: "${CI_JOB_NAME}"
-#    paths:
-#      - .sonar/cache
-#  script:
-#    - ./gradlew sonar
-#  needs:
-#    - job: test
-#      artifacts: true
-#  allow_failure: true
-#  only:
-#    - merge_requests
-#    - master
-#    - main
-#    - develop
