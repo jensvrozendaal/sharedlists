@@ -1,1 +1,0 @@
-curl -X POST http://localhost:8080/api/calendar/items -H "Content-Type: application/json" -d "{\"title\":\"Standup\",\"description\":\"Daily check\",\"startAt\":\"2025-09-12T08:30:00Z\",\"endAt\":\"2025-09-12T08:45:00Z\"}"
