@@ -20,8 +20,8 @@ test:
   artifacts:
     paths:
       - build/reports/jacoco/test/jacocoTestReport.xml
-    dependencies:
-      - build
+  dependencies:
+    - build
 build-sonar:
   stage: build-sonar
   dependencies:
