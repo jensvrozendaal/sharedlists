@@ -1,54 +1,32 @@
-# -----------------------------------------
-# SharedLists CI/CD Pipeline
-# Optimized for speed, caching, Sonar, clarity, and maintainability
-# -----------------------------------------
-
 stages:
-  - build
-  - test
+  - build-test
   - sonar
 
 default:
-  image: gradle:8.5-jdk21
+  image: gradle:8.5-jdk21-alpine
   before_script:
     - chmod +x gradlew
 
 variables:
-  # Prevent Gradle from running a daemon inside CI (saves RAM)
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-
-  # Location for SonarQube cache
+  GRADLE_OPTS: "-Dorg.gradle.daemon=true"
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
 
 cache:
-  key: "${CI_COMMIT_REF_SLUG}"
+  key: "shared-gradle-cache"
   policy: pull-push
   paths:
-    - .gradle/
+    - .gradle/caches/
+    - .gradle/wrapper/
     - .sonar/cache
 
 
 # -----------------------------------------
-# 1) Build job
+# Build + Test (in 1 proces)
 # -----------------------------------------
-build:
-  stage: build
+build_test:
+  stage: build-test
   script:
-    - ./gradlew assemble
-  artifacts:
-    paths:
-      - build/libs/
-
-
-# -----------------------------------------
-# 2) Test + Coverage + JUnit Reports
-# -----------------------------------------
-test:
-  stage: test
-  script:
-    - ./gradlew test jacocoTestReport
-  dependencies:
-    - build
+    - ./gradlew build jacocoTestReport --scan
   artifacts:
     when: always
     reports:
@@ -57,22 +35,20 @@ test:
         coverage_format: cobertura
         path: build/reports/jacoco/test/jacocoTestReport.xml
     paths:
-      - build/reports/tests/
-      - build/reports/jacoco/test/
+      - build/reports/tests/test
+      - build/reports/jacoco/test/jacocoTestReport.xml
 
 
 # -----------------------------------------
-# 3) SonarQube Analysis
+# SonarQube (optioneel versneld met skip)
 # -----------------------------------------
 sonar:
   stage: sonar
   script:
-    - ./gradlew sonar --stacktrace
+    - ./gradlew sonar
   dependencies:
-    - test
-  allow_failure: true   # Recommended: Sonar errors do not break CI
+    - build_test
+  allow_failure: true
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'master'
-    - if: $CI_COMMIT_BRANCH == 'develop'
+    - if: $CI_COMMIT_BRANCH =~ /^(main|master|develop)$/
