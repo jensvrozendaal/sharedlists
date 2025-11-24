@@ -9,5 +9,4 @@ class SharedListsApimvpApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }

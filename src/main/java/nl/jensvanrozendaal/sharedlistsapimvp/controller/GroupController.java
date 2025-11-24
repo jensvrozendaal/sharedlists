@@ -46,12 +46,15 @@ public class GroupController {
     }
 
     // (optioneel) 3. Haal groepen van ingelogde user op
-    @GetMapping("/me")
+    @GetMapping
     public ResponseEntity<List<Group>> myGroups() {
         List<Group> groups = groupService.getGroupsForUser(currentUser());
         return ResponseEntity.ok(groups);
     }
 
-    public record CreateGroupRequest(String name) {}
-    public record JoinGroupRequest(String code) {}
+    public record CreateGroupRequest(String name) {
+    }
+
+    public record JoinGroupRequest(String code) {
+    }
 }
