@@ -66,11 +66,11 @@ class CalendarItemControllerTest {
         when(calendarService.createForGroup(eq(groupId), anyString(), anyString(), any(), any()))
                 .thenReturn(saved);
 
-        mockMvc.perform(post("/api/v1/user/calendar/item/groups/" + groupId + "/calendar/items")
+        mockMvc.perform(post("/api/v1/groups/" + groupId + "/calendar/items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/calendar/item/" + saved.getId()));
+                .andExpect(header().string("Location", "/api/v1/calendar/items/" + saved.getId()));
     }
 
     @Test
@@ -80,7 +80,7 @@ class CalendarItemControllerTest {
         g.setUsers(new java.util.HashSet<>()); // alice not a member
         when(groupService.getById(groupId)).thenReturn(g);
 
-        mockMvc.perform(get("/api/v1/user/calendar/item/groups/" + groupId + "/calendar/items/all"))
+        mockMvc.perform(get("/api/v1/groups/" + groupId + "/calendar/items"))
                 .andExpect(status().isForbidden());
     }
 
@@ -96,7 +96,7 @@ class CalendarItemControllerTest {
         item.setId(UUID.randomUUID());
         when(calendarService.findAllForGroup(groupId)).thenReturn(List.of(item));
 
-        mockMvc.perform(get("/api/v1/user/calendar/item/groups/" + groupId + "/calendar/items/all"))
+        mockMvc.perform(get("/api/v1/groups/" + groupId + "/calendar/items"))
                 .andExpect(status().isOk());
     }
 }
