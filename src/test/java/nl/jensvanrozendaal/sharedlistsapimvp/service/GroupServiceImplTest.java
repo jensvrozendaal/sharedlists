@@ -60,11 +60,13 @@ class GroupServiceImplTest {
 
     @Test
     void joinGroup_notFound_throws() {
+        User user = new User();
+
         when(groupRepository.findByJoinCode("NOPE")).thenReturn(Optional.empty());
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.joinGroup("NOPE", new User())
+                () -> service.joinGroup("NOPE", user)
         );
     }
 
@@ -72,8 +74,10 @@ class GroupServiceImplTest {
     @Test
     void getGroupsForUser_filtersByMembership() {
         User u = new User(null, "alice", "pw", "ROLE_USER");
-        Group g1 = new Group(); g1.setUsers(new java.util.HashSet<>(List.of(u)));
-        Group g2 = new Group(); g2.setUsers(new java.util.HashSet<>());
+        Group g1 = new Group();
+        g1.setUsers(new java.util.HashSet<>(List.of(u)));
+        Group g2 = new Group();
+        g2.setUsers(new java.util.HashSet<>());
         when(groupRepository.findAll()).thenReturn(List.of(g1, g2));
 
         List<Group> groups = service.getGroupsForUser(u);
@@ -82,11 +86,13 @@ class GroupServiceImplTest {
 
     @Test
     void getById_notFound_throws() {
+        UUID id = UUID.randomUUID();
+
         when(groupRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.getById(UUID.randomUUID())
+                () -> service.getById(id)
         );
     }
 }
