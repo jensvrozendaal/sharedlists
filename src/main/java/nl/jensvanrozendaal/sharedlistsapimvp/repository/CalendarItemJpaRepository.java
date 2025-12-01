@@ -17,7 +17,7 @@ public interface CalendarItemJpaRepository extends JpaRepository<CalendarItem, U
 
     // Spring Data JPA genereert automatisch de query op basis van de method naam
     List<CalendarItem> findByTitleContainingIgnoreCase(String title);
-
+    
     List<CalendarItem> findByDescriptionContainingIgnoreCase(String description);
 
     Optional<CalendarItem> findById(UUID id);
