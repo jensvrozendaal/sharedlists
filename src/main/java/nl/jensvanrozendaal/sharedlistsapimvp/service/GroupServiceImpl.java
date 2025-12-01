@@ -3,7 +3,6 @@ package nl.jensvanrozendaal.sharedlistsapimvp.service;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupRepository;
-import nl.jensvanrozendaal.sharedlistsapimvp.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,12 +16,10 @@ import java.util.UUID;
 public class GroupServiceImpl implements GroupService {
 
     private final GroupRepository groupRepository;
-    private final UserRepository userRepository;
     private final SecureRandom random = new SecureRandom();
 
-    public GroupServiceImpl(GroupRepository groupRepository, UserRepository userRepository) {
+    public GroupServiceImpl(GroupRepository groupRepository) {
         this.groupRepository = groupRepository;
-        this.userRepository = userRepository;
     }
 
     @Override

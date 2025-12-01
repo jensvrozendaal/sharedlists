@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class CalendarController {
     @GetMapping
     public ResponseEntity<String> test() {
-        System.out.println("Calendar called");
         return ResponseEntity.ok("<h1>Calendar Controller</h1>");
     }
 }

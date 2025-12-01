@@ -10,7 +10,6 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 @Repository
@@ -33,13 +32,13 @@ public interface CalendarItemJpaRepository extends JpaRepository<CalendarItem, U
 
     // Alle items voor een specifieke groep én gebruiker
     @Query("""
-           select c
-           from CalendarItem c
-           join c.group g
-           join g.users u
-           where g.id = :groupId
-             and u.username = :username
-           """)
+            select c
+            from CalendarItem c
+            join c.group g
+            join g.users u
+            where g.id = :groupId
+              and u.username = :username
+            """)
     List<CalendarItem> findForUserAndGroup(@Param("groupId") UUID groupId,
                                            @Param("username") String username);
 }
