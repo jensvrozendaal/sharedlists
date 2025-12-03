@@ -1,4 +1,4 @@
-package nl.jensvanrozendaal.sharedlistsapimvp.controller.calendar.dto;
+package nl.jensvanrozendaal.sharedlistsapimvp.dto;
 
 import java.time.Instant;
 import java.util.UUID;
