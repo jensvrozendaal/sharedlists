@@ -53,6 +53,8 @@ class GroupServiceImplTest {
         Group g = new Group();
         g.setUsers(new java.util.HashSet<>());
         when(groupRepository.findByJoinCode("CODE")).thenReturn(Optional.of(g));
+        // ensure save returns the group to avoid null
+        when(groupRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         User user = new User(null, "bob", "pw", "ROLE_USER");
 
         Group res = service.joinGroup("CODE", user);
