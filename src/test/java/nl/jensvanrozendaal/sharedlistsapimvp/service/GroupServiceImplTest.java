@@ -2,6 +2,7 @@ package nl.jensvanrozendaal.sharedlistsapimvp.service;
 
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
+import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupMembershipRepository;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,12 +20,14 @@ import static org.mockito.Mockito.*;
 class GroupServiceImplTest {
 
     private GroupRepository groupRepository;
+    private GroupMembershipRepository groupMembershipRepository;
     private GroupServiceImpl service;
 
     @BeforeEach
     void setUp() {
         groupRepository = Mockito.mock(GroupRepository.class);
-        service = new GroupServiceImpl(groupRepository);
+        groupMembershipRepository = Mockito.mock(GroupMembershipRepository.class);
+        service = new GroupServiceImpl(groupRepository, groupMembershipRepository);
     }
 
     @Test

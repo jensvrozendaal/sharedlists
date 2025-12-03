@@ -222,7 +222,8 @@ class CalendarServiceImplTest {
 
         User user = new User();
         user.setUsername("alice");
-        when(userRepository.findByUsername("alice")).thenReturn(user);
+        // return Optional<User> from repository mock
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(user));
         when(repository.findByGroupUsersContains(user)).thenReturn(List.of());
 
         // Act

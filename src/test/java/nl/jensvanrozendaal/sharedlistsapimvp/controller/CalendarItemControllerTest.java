@@ -49,7 +49,8 @@ class CalendarItemControllerTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("alice", "pw")
         );
-        when(userRepository.findByUsername("alice")).thenReturn(new User(null, "alice", "pw", "ROLE_USER"));
+        // userRepository.findByUsername now returns Optional<User>
+        when(userRepository.findByUsername("alice")).thenReturn(java.util.Optional.of(new User(null, "alice", "pw", "ROLE_USER")));
     }
 
     @Test

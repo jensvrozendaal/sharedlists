@@ -8,6 +8,8 @@ import org.mockito.Mockito;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
@@ -26,7 +28,7 @@ class CustomUserDetailsServiceTest {
     @Test
     void loadUserByUsername_happyPath() {
         User u = new User(null, "alice", "secret", "ROLE_USER");
-        when(userRepository.findByUsername("alice")).thenReturn(u);
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(u));
 
         UserDetails details = service.loadUserByUsername("alice");
         assertThat(details.getUsername()).isEqualTo("alice");
@@ -36,7 +38,7 @@ class CustomUserDetailsServiceTest {
 
     @Test
     void loadUserByUsername_notFound() {
-        when(userRepository.findByUsername("missing")).thenReturn(null);
+        when(userRepository.findByUsername("missing")).thenReturn(Optional.empty());
         assertThrows(UsernameNotFoundException.class, () -> service.loadUserByUsername("missing"));
     }
 }
