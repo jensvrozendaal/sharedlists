@@ -21,7 +21,7 @@ class CalendarControllerTest {
 
     @Test
     void testEndpoint_returnsOk() throws Exception {
-        mockMvc.perform(get("/api/calendar").accept(MediaType.TEXT_PLAIN))
+        mockMvc.perform(get("/api/v1/calendar").accept(MediaType.TEXT_PLAIN))
                 .andExpect(status().isOk())
                 .andExpect(content().string("<h1>Calendar Controller</h1>"));
     }
