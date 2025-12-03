@@ -39,6 +39,7 @@ public class CalendarServiceImpl implements CalendarService {
 
     private boolean hasRole(User user, Group group, GroupRole... allowedRoles) {
         if (user == null || group == null) return false;
+        if (groupMembershipRepository == null) return false;
         return groupMembershipRepository.findByUserAndGroup(user, group)
             .map(m -> {
                 for (GroupRole role : allowedRoles) {

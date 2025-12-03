@@ -40,9 +40,7 @@ public class GroupServiceImpl implements GroupService {
         membership.setUser(owner);
         membership.setGroup(group);
         membership.setRole(GroupRole.OWNER);
-        if (groupMembershipRepository != null) {
-            groupMembershipRepository.save(membership);
-        }
+        groupMembershipRepository.save(membership);
         return group;
     }
 
@@ -53,17 +51,13 @@ public class GroupServiceImpl implements GroupService {
         group.getUsers().add(user);
         group = groupRepository.save(group);
         // Voeg GroupMembership toe voor user als USER (indien nog niet lid)
-        try {
-            Optional<GroupMembership> existing = groupMembershipRepository == null ? Optional.empty() : groupMembershipRepository.findByUserAndGroup(user, group);
-            if (existing == null || existing.isEmpty()) {
-                GroupMembership membership = new GroupMembership();
-                membership.setUser(user);
-                membership.setGroup(group);
-                membership.setRole(GroupRole.USER);
-                if (groupMembershipRepository != null) groupMembershipRepository.save(membership);
-            }
-        } catch (Exception ignore) {
-            // in tests mocks may not be fully configured; ignore and continue
+        Optional<GroupMembership> existing = Optional.ofNullable(groupMembershipRepository.findByUserAndGroup(user, group)).orElse(Optional.empty());
+        if (existing.isEmpty()) {
+            GroupMembership membership = new GroupMembership();
+            membership.setUser(user);
+            membership.setGroup(group);
+            membership.setRole(GroupRole.USER);
+            groupMembershipRepository.save(membership);
         }
         return group;
     }
