@@ -2,13 +2,17 @@ package nl.jensvanrozendaal.sharedlistsapimvp.service;
 
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.GroupMembership;
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.GroupRole;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupRepository;
+import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupMembershipRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -16,10 +20,12 @@ import java.util.UUID;
 public class GroupServiceImpl implements GroupService {
 
     private final GroupRepository groupRepository;
+    private final GroupMembershipRepository groupMembershipRepository;
     private final SecureRandom random = new SecureRandom();
 
-    public GroupServiceImpl(GroupRepository groupRepository) {
+    public GroupServiceImpl(GroupRepository groupRepository, GroupMembershipRepository groupMembershipRepository) {
         this.groupRepository = groupRepository;
+        this.groupMembershipRepository = groupMembershipRepository;
     }
 
     @Override
@@ -28,7 +34,14 @@ public class GroupServiceImpl implements GroupService {
         group.setName(name);
         group.setJoinCode(generateUniqueJoinCode());
         group.getUsers().add(owner);
-        return groupRepository.save(group);
+        group = groupRepository.save(group);
+        // Voeg GroupMembership toe voor creator als OWNER
+        GroupMembership membership = new GroupMembership();
+        membership.setUser(owner);
+        membership.setGroup(group);
+        membership.setRole(GroupRole.OWNER);
+        groupMembershipRepository.save(membership);
+        return group;
     }
 
     @Override
@@ -36,6 +49,16 @@ public class GroupServiceImpl implements GroupService {
         Group group = groupRepository.findByJoinCode(joinCode)
                 .orElseThrow(() -> new IllegalArgumentException("Groep met deze code bestaat niet"));
         group.getUsers().add(user);
+        group = groupRepository.save(group);
+        // Voeg GroupMembership toe voor user als USER (indien nog niet lid)
+        Optional<GroupMembership> existing = Optional.ofNullable(groupMembershipRepository.findByUserAndGroup(user, group)).orElse(Optional.empty());
+        if (existing.isEmpty()) {
+            GroupMembership membership = new GroupMembership();
+            membership.setUser(user);
+            membership.setGroup(group);
+            membership.setRole(GroupRole.USER);
+            groupMembershipRepository.save(membership);
+        }
         return group;
     }
 

@@ -1,4 +1,4 @@
-package nl.jensvanrozendaal.sharedlistsapimvp.controller.calendar.dto;
+package nl.jensvanrozendaal.sharedlistsapimvp.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
