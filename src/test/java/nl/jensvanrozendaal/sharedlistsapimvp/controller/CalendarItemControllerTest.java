@@ -1,7 +1,7 @@
 package nl.jensvanrozendaal.sharedlistsapimvp.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nl.jensvanrozendaal.sharedlistsapimvp.controller.calendar.dto.CalendarItemRequest;
+import nl.jensvanrozendaal.sharedlistsapimvp.dto.CalendarItemRequest;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.CalendarItem;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;

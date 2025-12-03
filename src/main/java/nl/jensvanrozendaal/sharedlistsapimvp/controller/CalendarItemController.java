@@ -1,8 +1,8 @@
 package nl.jensvanrozendaal.sharedlistsapimvp.controller;
 
 import jakarta.validation.Valid;
-import nl.jensvanrozendaal.sharedlistsapimvp.controller.calendar.dto.CalendarItemRequest;
-import nl.jensvanrozendaal.sharedlistsapimvp.controller.calendar.dto.CalendarItemResponse;
+import nl.jensvanrozendaal.sharedlistsapimvp.dto.CalendarItemRequest;
+import nl.jensvanrozendaal.sharedlistsapimvp.dto.CalendarItemResponse;
 import nl.jensvanrozendaal.sharedlistsapimvp.controller.calendar.mapper.CalendarItemMapper;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.CalendarItem;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
