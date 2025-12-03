@@ -3,9 +3,11 @@ package nl.jensvanrozendaal.sharedlistsapimvp.service;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.CalendarItem;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.GroupRole;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.CalendarItemJpaRepository;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupRepository;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.UserRepository;
+import nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupMembershipRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,15 +23,28 @@ public class CalendarServiceImpl implements CalendarService {
     private final CalendarItemJpaRepository repository;
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
+    private final GroupMembershipRepository groupMembershipRepository;
 
     public CalendarServiceImpl(
             CalendarItemJpaRepository repository,
             UserRepository userRepository,
-            GroupRepository groupRepository
+            GroupRepository groupRepository,
+            GroupMembershipRepository groupMembershipRepository
     ) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
+        this.groupMembershipRepository = groupMembershipRepository;
+    }
+
+    private boolean hasRole(User user, Group group, GroupRole... allowedRoles) {
+        return groupMembershipRepository.findByUserAndGroup(user, group)
+            .map(m -> {
+                for (GroupRole role : allowedRoles) {
+                    if (m.getRole() == role) return true;
+                }
+                return false;
+            }).orElse(false);
     }
 
     public CalendarItem update(UUID id, String title, String description, Instant start, Instant end) {
@@ -71,7 +86,7 @@ public class CalendarServiceImpl implements CalendarService {
 
     public List<CalendarItem> getItemsForCurrentUser() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByUsername(username);
+        User user = userRepository.findByUsername(username).orElse(null);
 
         return repository.findByGroupUsersContains(user);
     }
@@ -97,8 +112,15 @@ public class CalendarServiceImpl implements CalendarService {
 
     @Override
     public void delete(UUID id) {
-        if (!repository.existsById(id)) {
-            throw new IllegalArgumentException("Calendar item not found with id: " + id);
+        CalendarItem item = get(id);
+        if (item == null) throw new IllegalArgumentException("Calendar item not found with id: " + id);
+
+        Group group = item.getGroup();
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(username).orElse(null);
+
+        if (!hasRole(user, group, GroupRole.OWNER, GroupRole.ADMIN)) {
+            throw new IllegalArgumentException("Only admins/owners can delete calendar items");
         }
         repository.deleteById(id);
     }
@@ -125,6 +147,12 @@ public class CalendarServiceImpl implements CalendarService {
 
         Group group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new IllegalArgumentException("Group not found with id: " + groupId));
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(username).orElse(null);
+
+        if (!hasRole(user, group, GroupRole.OWNER, GroupRole.ADMIN)) {
+            throw new IllegalArgumentException("Only admins/owners can create calendar items");
+        }
 
         CalendarItem item = new CalendarItem(title, description, start, end);
         item.setGroup(group); // <-- hier koppel je 'm aan de groep
@@ -135,10 +163,15 @@ public class CalendarServiceImpl implements CalendarService {
     @Override
     @Transactional(readOnly = true)
     public List<CalendarItem> findAllForGroup(UUID groupId) {
-        if (groupId == null) {
-            throw new IllegalArgumentException("Group id cannot be null");
-        }
+        if (groupId == null) throw new IllegalArgumentException("Group id cannot be null");
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(username).orElse(null);
+        Group group = groupRepository.findById(groupId).orElse(null);
+
+        // Iedereen die lid is van de groep mag de agenda zien
+        if (groupMembershipRepository.findByUserAndGroup(user, group).isEmpty()) {
+            throw new IllegalArgumentException("Only group members can view calendar items");
+        }
         return repository.findForUserAndGroup(groupId, username);
     }
 }

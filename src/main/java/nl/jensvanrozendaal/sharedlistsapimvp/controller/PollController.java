@@ -1,6 +1,7 @@
 package nl.jensvanrozendaal.sharedlistsapimvp.controller;
 
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Poll;
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.PollVote;
 import nl.jensvanrozendaal.sharedlistsapimvp.dto.CreatePollRequest;
 import nl.jensvanrozendaal.sharedlistsapimvp.dto.PollResponse;
 import nl.jensvanrozendaal.sharedlistsapimvp.dto.VoteRequest;
@@ -14,7 +15,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/groups/{groupId}/polls")
+@RequestMapping("/api/v1/groups/{groupId}/polls")
 public class PollController {
 
     private final PollService pollService;
@@ -29,23 +30,30 @@ public class PollController {
             @RequestBody CreatePollRequest request,
             Authentication authentication) {
         Poll poll = pollService.createPoll(groupId, authentication.getName(), request);
-        return ResponseEntity.ok(PollResponse.from(poll));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<PollResponse>> getPollsByGroup(@PathVariable UUID groupId) {
-        List<Poll> polls = pollService.getPollsByGroup(groupId);
-        return ResponseEntity.ok(polls.stream()
-                .map(PollResponse::from)
-                .collect(Collectors.toList()));
+        PollVote userVote = pollService.getUserVote(poll.getId(), authentication.getName());
+        return ResponseEntity.ok(PollResponse.from(poll, userVote));
     }
 
     @GetMapping("/{pollId}")
     public ResponseEntity<PollResponse> getPoll(
             @PathVariable UUID groupId,
-            @PathVariable UUID pollId) {
+            @PathVariable UUID pollId,
+            Authentication authentication) {
         Poll poll = pollService.getPollById(pollId);
-        return ResponseEntity.ok(PollResponse.from(poll));
+        PollVote userVote = pollService.getUserVote(pollId, authentication.getName());
+        return ResponseEntity.ok(PollResponse.from(poll, userVote));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<PollResponse>> getPollsByGroup(
+            @PathVariable UUID groupId,
+            Authentication authentication) {
+        List<Poll> polls = pollService.getPollsByGroup(groupId);
+        String username = authentication.getName();
+        List<PollResponse> responses = polls.stream()
+                .map(poll -> PollResponse.from(poll, pollService.getUserVote(poll.getId(), username)))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responses);
     }
 
     @PostMapping("/{pollId}/vote")

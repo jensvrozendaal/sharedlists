@@ -1,8 +1,10 @@
+// src/main/java/nl/jensvanrozendaal/sharedlistsapimvp/dto/PollResponse.java
 package nl.jensvanrozendaal.sharedlistsapimvp.dto;
 
 import lombok.Getter;
 import lombok.Setter;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Poll;
+import nl.jensvanrozendaal.sharedlistsapimvp.domain.PollVote;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -19,8 +21,9 @@ public class PollResponse {
     private OffsetDateTime expiresAt;
     private UUID createdByUserId;
     private List<PollOptionResponse> options;
+    private UUID userVoteOptionId; // <-- add this
 
-    public static PollResponse from(Poll poll) {
+    public static PollResponse from(Poll poll, PollVote userVote) {
         PollResponse response = new PollResponse();
         response.setId(poll.getId());
         response.setTitle(poll.getTitle());
@@ -31,6 +34,9 @@ public class PollResponse {
         response.setOptions(poll.getOptions().stream()
                 .map(PollOptionResponse::from)
                 .collect(Collectors.toList()));
+        if (userVote != null) {
+            response.setUserVoteOptionId(userVote.getOption().getId());
+        }
         return response;
     }
 

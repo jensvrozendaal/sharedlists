@@ -40,7 +40,7 @@ public class CalendarItemController {
 
     private User currentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return userRepository.findByUsername(auth.getName());
+        return userRepository.findByUsername(auth.getName()).orElse(null);
     }
 
     /**

@@ -1,5 +1,6 @@
 package nl.jensvanrozendaal.sharedlistsapimvp.service;
 
+import lombok.extern.slf4j.Slf4j;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.*;
 import nl.jensvanrozendaal.sharedlistsapimvp.dto.CreatePollRequest;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.*;
@@ -11,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class PollService {
 
@@ -58,16 +60,25 @@ public class PollService {
     }
 
     @Transactional(readOnly = true)
-    public List<Poll> getPollsByGroup(UUID groupId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
-        return pollRepository.findByGroupOrderByCreatedAtDesc(group);
+    public PollVote getUserVote(UUID pollId, String username) {
+        User user = userRepository.findByUsername(username).orElse(null);
+        if (user == null) log.warn("User not found: {}", username);
+        if (user == null) return null;
+        return voteRepository.findByPollIdAndUserId(pollId, user.getId()).orElse(null);
     }
+
 
     @Transactional(readOnly = true)
     public Poll getPollById(UUID pollId) {
         return pollRepository.findById(pollId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Poll not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Poll> getPollsByGroup(UUID groupId) {
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Group not found"));
+        return pollRepository.findByGroupOrderByCreatedAtDesc(group);
     }
 
     @Transactional
@@ -78,17 +89,22 @@ public class PollService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow();
 
-        voteRepository.findByPollIdAndUserId(pollId, user.getId())
-                .ifPresent(v -> {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User already voted on this poll");
-                });
-
         PollOption option = optionRepository.findByIdAndPollId(optionId, pollId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Option not found for this poll"));
 
-        PollVote vote = new PollVote(poll, option, user);
-        voteRepository.save(vote);
-
-        option.getVotes().add(vote);
+        // Check for existing vote
+        PollVote existingVote = voteRepository.findByPollIdAndUserId(pollId, user.getId()).orElse(null);
+        if (existingVote != null) {
+            // Remove from old option
+            existingVote.getOption().getVotes().remove(existingVote);
+            // Update to new option
+            existingVote.setOption(option);
+            option.getVotes().add(existingVote);
+            voteRepository.save(existingVote);
+        } else {
+            PollVote vote = new PollVote(poll, option, user);
+            voteRepository.save(vote);
+            option.getVotes().add(vote);
+        }
     }
 }
