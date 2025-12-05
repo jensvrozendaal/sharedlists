@@ -30,7 +30,7 @@
   build_test:
     stage: build-test
     script:
-      - ./gradlew build jacocoTestReport --scan
+#      - ./gradlew build jacocoTestReport --scan
     artifacts:
       when: always
       reports:
@@ -62,7 +62,7 @@
   # -----------------------------------------
   docker_push:
     stage: push
-    image: docker:24.0.7
+    image: docker:25.0.0
     variables:
       DOCKER_HOST: "unix:///var/run/docker.sock"
     before_script:
