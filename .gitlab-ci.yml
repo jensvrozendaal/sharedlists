@@ -63,7 +63,7 @@
   # -----------------------------------------
   docker_push:
     stage: push
-    image: docker:25.0.0
+    image: docker:29.1.2
     variables:
       DOCKER_HOST: "unix:///var/run/docker.sock"
     before_script:
