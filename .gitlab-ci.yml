@@ -46,23 +46,23 @@
   # -----------------------------------------
   # SonarQube (optioneel versneld met skip)
   # -----------------------------------------
-  sonar:
-    stage: sonar
-    script:
-      - ./gradlew sonar
-    dependencies:
-      - build_test
-    allow_failure: true
-    rules:
-      - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      - if: $CI_COMMIT_BRANCH =~ /^(main|master|develop)$/
+#  sonar:
+#    stage: sonar
+#    script:
+#      - ./gradlew sonar
+#    dependencies:
+#      - build_test
+#    allow_failure: true
+#    rules:
+#      - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+#      - if: $CI_COMMIT_BRANCH =~ /^(main|master|develop)$/
 
   # -----------------------------------------
   # Docker build & push
   # -----------------------------------------
   docker_push:
     stage: push
-    image: docker:24.0.2
+    image: docker:24.0.7
     variables:
       DOCKER_HOST: "unix:///var/run/docker.sock"
     before_script:
