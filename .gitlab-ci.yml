@@ -61,22 +61,22 @@
   # -----------------------------------------
   # Docker build & push
   # -----------------------------------------
-#  docker_push:
-#    stage: push
-#    image: docker:29.1.2
-#    variables:
-#      DOCKER_HOST: "unix:///var/run/docker.sock"
-#    before_script:
-#      - echo "$REGISTRY_PASSWORD" | docker login "${REGISTRY_HOST}:${REGISTRY_PORT}" -u "$REGISTRY_USER" --password-stdin
-#    script:
-#      - docker build --pull -t "$IMAGE" .
-#      - docker push "$IMAGE"
-#      - docker tag "$IMAGE" "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
-#      - docker push "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
-#    dependencies:
-#      - build_test
-#    rules:
-#      - if: $CI_COMMIT_BRANCH
+  docker_push:
+    stage: push
+    image: docker:29.1.2
+    variables:
+      DOCKER_HOST: "unix:///var/run/docker.sock"
+    before_script:
+      - echo "$REGISTRY_PASSWORD" | docker login "${REGISTRY_HOST}:${REGISTRY_PORT}" -u "$REGISTRY_USER" --password-stdin
+    script:
+      - docker build --pull -t "$IMAGE" .
+      - docker push "$IMAGE"
+      - docker tag "$IMAGE" "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
+      - docker push "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
+    dependencies:
+      - build_test
+    rules:
+      - if: $CI_COMMIT_BRANCH
 
 
   # -----------------------------------------
