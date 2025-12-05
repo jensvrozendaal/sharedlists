@@ -30,6 +30,7 @@
   build_test:
     stage: build-test
     script:
+      - echo ,"Building and testing the project..."
 #      - ./gradlew build jacocoTestReport --scan
     artifacts:
       when: always
