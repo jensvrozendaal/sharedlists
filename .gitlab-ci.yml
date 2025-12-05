@@ -88,7 +88,7 @@
     stage: deploy
     image: docker:24.0
     tags:
-      - deploy
+      - deploy-host
     variables:
       DOCKER_HOST: unix:///var/run/docker.sock
       IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
