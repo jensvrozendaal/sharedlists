@@ -1,109 +1,101 @@
-  stages:
-    - build-test
-    - sonar
-    - push
-    - deploy
+stages:
+  - build-test
+  - sonar
+  - push
+  - deploy
 
-  default:
-    image: gradle:8.5-jdk21-alpine
-    before_script:
-      - chmod +x gradlew
+default:
+  image: gradle:8.5-jdk21-alpine
+  before_script:
+    - chmod +x gradlew
 
-  variables:
-    GRADLE_OPTS: "-Dorg.gradle.daemon=true"
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-    IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
-    DOCKER_HOST: "tcp://docker:2375"        # point to the dind service by alias
-    DOCKER_TLS_CERTDIR: ""
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=true"
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
+  DOCKER_HOST: "tcp://docker:2375"
+  DOCKER_TLS_CERTDIR: ""
 
-  cache:
-    key: "shared-gradle-cache"
-    policy: pull-push
+cache:
+  key: "shared-gradle-cache"
+  paths:
+    - .gradle/caches/
+    - .gradle/wrapper/
+    - .sonar/cache
+
+# -----------------------------------------
+# Build + Test
+# -----------------------------------------
+build_test:
+  stage: build-test
+  script:
+    - ./gradlew build jacocoTestReport --scan
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/*.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: build/reports/jacoco/test/jacocoTestReport.xml
     paths:
-      - .gradle/caches/
-      - .gradle/wrapper/
-      - .sonar/cache
+      - build/reports/tests/test
+      - build/reports/jacoco/test/jacocoTestReport.xml
+      - build/libs/*.jar
 
-#  # -----------------------------------------
-#  # Build + Test (in 1 proces)
-#  # -----------------------------------------
-  build_test:
-    stage: build-test
-    script:
-      - echo ,"Building and testing the project..."
-#      - ./gradlew build jacocoTestReport --scan
-    artifacts:
-      when: always
-      reports:
-        junit: build/test-results/test/*.xml
-        coverage_report:
-          coverage_format: cobertura
-          path: build/reports/jacoco/test/jacocoTestReport.xml
-      paths:
-        - build/reports/tests/test
-        - build/reports/jacoco/test/jacocoTestReport.xml
-        - build/libs/*.jar
+# -----------------------------------------
+# SonarQube
+# -----------------------------------------
+sonar:
+  stage: sonar
+  script:
+    - ./gradlew sonar
+  needs: ["build_test"]
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH =~ /^(main|master|develop)$/
 
-  # -----------------------------------------
-  # SonarQube (optioneel versneld met skip)
-  # -----------------------------------------
-  sonar:
-    stage: sonar
-    script:
-      - ./gradlew sonar
-    dependencies:
-      - build_test
-    allow_failure: true
-    rules:
-      - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-      - if: $CI_COMMIT_BRANCH =~ /^(main|master|develop)$/
+# -----------------------------------------
+# Docker build & push
+# -----------------------------------------
+docker_push:
+  stage: push
+  image: docker:29.1.2
+  variables:
+    DOCKER_HOST: "unix:///var/run/docker.sock"
+  before_script:
+    - echo "$REGISTRY_PASSWORD" | docker login "${REGISTRY_HOST}:${REGISTRY_PORT}" -u "$REGISTRY_USER" --password-stdin
+  script:
+    - docker build --pull -t "$IMAGE" .
+    - docker push "$IMAGE"
+    - docker tag "$IMAGE" "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
+    - docker push "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
+  needs: ["build_test"]
+  rules:
+    - if: $CI_COMMIT_BRANCH
 
-  # -----------------------------------------
-  # Docker build & push
-  # -----------------------------------------
-  docker_push:
-    stage: push
-    image: docker:29.1.2
-    variables:
-      DOCKER_HOST: "unix:///var/run/docker.sock"
-    before_script:
-      - echo "$REGISTRY_PASSWORD" | docker login "${REGISTRY_HOST}:${REGISTRY_PORT}" -u "$REGISTRY_USER" --password-stdin
-    script:
-      - docker build --pull -t "$IMAGE" .
-      - docker push "$IMAGE"
-      - docker tag "$IMAGE" "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
-      - docker push "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
-    dependencies:
-      - build_test
-    rules:
-      - if: $CI_COMMIT_BRANCH
-
-
-  # -----------------------------------------
-  # Deploy
-  # - automatic on main
-  # - manual on other branches (gives a button)
-  # -----------------------------------------
-  deploy:
-    stage: deploy
-    image: docker:29.1.2
-    tags:
-      - deploy-host
-    variables:
-      DOCKER_HOST: unix:///var/run/docker.sock
-      IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
-      DEPLOY_COMPOSE_PATH: "/srv/sharedlists/backend/docker-compose.yaml"
-    needs:
-      - docker_push
-    before_script:
-      - echo "$REGISTRY_PASSWORD" | docker login "${REGISTRY_HOST}:${REGISTRY_PORT}" -u "$REGISTRY_USER" --password-stdin
-    script:
-      - echo "🚀 Deploying on $(hostname)"
-      - cd /srv/sharedlists/backend
-      - docker compose pull || true
-      - docker compose up -d --force-recreate
-    rules:
-      - if: '$CI_COMMIT_BRANCH == "main"'
-        when: on_success
-      - when: manual
-        allow_failure: false
+# -----------------------------------------
+# Deploy
+# -----------------------------------------
+deploy:
+  stage: deploy
+  image: docker:29.1.2
+  tags:
+    - deploy-host
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+    IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
+    DEPLOY_COMPOSE_PATH: "/srv/sharedlists/backend/docker-compose.yaml"
+  needs: ["docker_push"]
+  before_script:
+    - echo "$REGISTRY_PASSWORD" | docker login "${REGISTRY_HOST}:${REGISTRY_PORT}" -u "$REGISTRY_USER" --password-stdin
+  script:
+    - echo "🚀 Deploying on $(hostname)"
+    - cd /srv/sharedlists/backend
+    - docker compose pull || true
+    - docker compose up -d --force-recreate
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+    - when: manual
+      allow_failure: false
