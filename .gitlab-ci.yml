@@ -86,7 +86,7 @@
   # -----------------------------------------
   deploy:
     stage: deploy
-    image: docker:24.0
+    image: docker:29.1.2
     tags:
       - deploy-host
     variables:
