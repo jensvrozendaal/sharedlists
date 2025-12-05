@@ -88,7 +88,7 @@
     stage: deploy
     image: docker:24.0
     tags:
-      - deploy
+      - deploy-host
     variables:
       DOCKER_HOST: unix:///var/run/docker.sock
     script:
