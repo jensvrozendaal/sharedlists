@@ -71,8 +71,8 @@
     script:
       - docker build --pull -t "$IMAGE" .
       - docker push "$IMAGE"
-      - docker tag "$IMAGE" "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_PATH}:latest"
-      - docker push "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_PATH}:latest"
+      - docker tag "$IMAGE" "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
+      - docker push "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
     dependencies:
       - build_test
     rules:
@@ -89,7 +89,7 @@
     tags:
       - deploy-host    # runner moet deze tag hebben en op dezelfde server draaien
     variables:
-      IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_PATH}:${CI_COMMIT_SHORT_SHA}"
+      IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
     needs:
       - docker_push
     script:
