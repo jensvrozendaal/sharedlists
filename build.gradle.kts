@@ -65,10 +65,9 @@ tasks.withType<Test> {
 
 sonar {
     properties {
-        property("sonar.projectKey", "I558771_sharedlists_7cdddd3e-d1f0-497f-8106-071b4e346699")
+        property("sonar.projectKey", "I558771_sharedlists_8a208640-e29e-413e-b0d0-a8ae0e105d32")
         property("sonar.projectName", "SharedLists")
         property("sonar.qualitygate.wait", true)
-        property("sonar.qualitygate.wait", false)
     }
 }
 
