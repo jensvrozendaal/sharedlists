@@ -86,13 +86,11 @@
   # -----------------------------------------
   deploy:
     stage: deploy
-    image: docker:29.1.2
-    services:
-      - docker:29.1.2-dind
+    tags:
+      - deploy-host   # runner with shell executor on your server
     variables:
-      DOCKER_HOST: "tcp://docker:2375"
-      DOCKER_TLS_CERTDIR: ""
       IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
+      DEPLOY_COMPOSE_PATH: "/srv/sharedlists/backend/docker-compose.yaml"
     needs:
       - docker_push
     script:
@@ -106,3 +104,4 @@
         when: on_success
       - when: manual
         allow_failure: false
+
