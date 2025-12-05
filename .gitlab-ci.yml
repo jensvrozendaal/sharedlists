@@ -27,22 +27,22 @@
 #  # -----------------------------------------
 #  # Build + Test (in 1 proces)
 #  # -----------------------------------------
-#  build_test:
-#    stage: build-test
-#    script:
-#      - echo ,"Building and testing the project..."
-##      - ./gradlew build jacocoTestReport --scan
-#    artifacts:
-#      when: always
-#      reports:
-#        junit: build/test-results/test/*.xml
-#        coverage_report:
-#          coverage_format: cobertura
-#          path: build/reports/jacoco/test/jacocoTestReport.xml
-#      paths:
-#        - build/reports/tests/test
-#        - build/reports/jacoco/test/jacocoTestReport.xml
-#        - build/libs/*.jar
+  build_test:
+    stage: build-test
+    script:
+      - echo ,"Building and testing the project..."
+#      - ./gradlew build jacocoTestReport --scan
+    artifacts:
+      when: always
+      reports:
+        junit: build/test-results/test/*.xml
+        coverage_report:
+          coverage_format: cobertura
+          path: build/reports/jacoco/test/jacocoTestReport.xml
+      paths:
+        - build/reports/tests/test
+        - build/reports/jacoco/test/jacocoTestReport.xml
+        - build/libs/*.jar
 
   # -----------------------------------------
   # SonarQube (optioneel versneld met skip)
