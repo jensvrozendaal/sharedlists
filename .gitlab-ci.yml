@@ -12,7 +12,7 @@
   variables:
     GRADLE_OPTS: "-Dorg.gradle.daemon=true"
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-    IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_PATH}:${CI_COMMIT_SHORT_SHA}"
+    IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
     DOCKER_HOST: "tcp://docker:2375"        # point to the dind service by alias
     DOCKER_TLS_CERTDIR: ""
 
