@@ -95,12 +95,25 @@ public class PollService {
         // Check for existing vote
         PollVote existingVote = voteRepository.findByPollIdAndUserId(pollId, user.getId()).orElse(null);
         if (existingVote != null) {
-            // Remove from old option
-            existingVote.getOption().getVotes().remove(existingVote);
-            // Update to new option
-            existingVote.setOption(option);
-            option.getVotes().add(existingVote);
-            voteRepository.save(existingVote);
+            // If already voted for the same option, nothing to do
+            if (existingVote.getOption() != null && option.getId().equals(existingVote.getOption().getId())) {
+                return;
+            }
+
+            // Remove existing vote from its option's collection
+            if (existingVote.getOption() != null) {
+                existingVote.getOption().getVotes().remove(existingVote);
+            }
+            // Delete the old vote entity to avoid orphanRemoval/cascade issues
+            voteRepository.delete(existingVote);
+            // Force the delete to be executed immediately so the DB unique constraint is free
+            // before we try to insert a new vote for the same (poll_id, user_id)
+            voteRepository.flush();
+
+            // Create and save a fresh vote for the new option
+            PollVote newVote = new PollVote(poll, option, user);
+            voteRepository.save(newVote);
+            option.getVotes().add(newVote);
         } else {
             PollVote vote = new PollVote(poll, option, user);
             voteRepository.save(vote);
