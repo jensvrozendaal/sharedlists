@@ -91,4 +91,27 @@ public class CalendarItemController {
         service.delete(itemId);
         return ResponseEntity.ok(true);
     }
+
+    /**
+     * Update a calendar item (only admins/owners can do this)
+     */
+    @PutMapping("/groups/{groupId}/calendar/items/{itemId}")
+    public ResponseEntity<CalendarItemResponse> updateForGroup(
+            @PathVariable UUID groupId,
+            @PathVariable UUID itemId,
+            @Valid @RequestBody CalendarItemRequest body,
+            Authentication authentication
+    ) {
+        CalendarItem updated = service.updateForGroup(
+                itemId,
+                groupId,
+                authentication.getName(),
+                body.title(),
+                body.description(),
+                body.startAt(),
+                body.endAt()
+        );
+        CalendarItemResponse response = CalendarItemMapper.toResponse(updated);
+        return ResponseEntity.ok(response);
+    }
 }
