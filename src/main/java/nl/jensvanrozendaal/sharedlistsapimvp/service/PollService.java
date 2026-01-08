@@ -21,17 +21,20 @@ public class PollService {
     private final PollVoteRepository voteRepository;
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
+    private final GroupMembershipRepository groupMembershipRepository;
 
     public PollService(PollRepository pollRepository,
                        PollOptionRepository optionRepository,
                        PollVoteRepository voteRepository,
                        UserRepository userRepository,
-                       GroupRepository groupRepository) {
+                       GroupRepository groupRepository,
+                       GroupMembershipRepository groupMembershipRepository) {
         this.pollRepository = pollRepository;
         this.optionRepository = optionRepository;
         this.voteRepository = voteRepository;
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
+        this.groupMembershipRepository = groupMembershipRepository;
     }
 
     @Transactional
@@ -119,5 +122,30 @@ public class PollService {
             voteRepository.save(vote);
             option.getVotes().add(vote);
         }
+    }
+
+    @Transactional
+    public Poll updatePoll(UUID pollId, String username, CreatePollRequest req) {
+        Poll poll = getPollById(pollId);
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        // Check permissions
+        if (!hasAdminOrOwnerRole(user, poll.getGroup())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins or owners can update polls");
+        }
+
+        poll.setTitle(req.getTitle());
+        poll.setDescription(req.getDescription());
+        poll.setExpiresAt(req.getExpiresAt());
+
+        return pollRepository.save(poll);
+    }
+
+    private boolean hasAdminOrOwnerRole(User user, Group group) {
+        if (user == null || group == null) return false;
+        return groupMembershipRepository.findByUserAndGroup(user, group)
+                .map(m -> m.getRole() == GroupRole.ADMIN || m.getRole() == GroupRole.OWNER)
+                .orElse(false);
     }
 }

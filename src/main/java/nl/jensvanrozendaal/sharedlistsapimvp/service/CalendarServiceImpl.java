@@ -182,4 +182,43 @@ public class CalendarServiceImpl implements CalendarService {
         // Directly query repository for user's view of the group's calendar
         return repository.findForUserAndGroup(groupId, username);
     }
+
+    @Override
+    @Transactional
+    public CalendarItem updateForGroup(UUID itemId, UUID groupId, String username, String title, String description, Instant startAt, Instant endAt) {
+        // Validate inputs
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+        if (startAt == null || endAt == null) {
+            throw new IllegalArgumentException("Start and end time cannot be null");
+        }
+        if (startAt.isAfter(endAt)) {
+            throw new IllegalArgumentException("Start time must be before end time");
+        }
+
+        // Get the calendar item
+        CalendarItem item = repository.findById(itemId)
+                .orElseThrow(() -> new IllegalArgumentException("Calendar item not found"));
+
+        // Verify it belongs to the correct group
+        if (item.getGroup() == null || !item.getGroup().getId().equals(groupId)) {
+            throw new IllegalArgumentException("Calendar item does not belong to this group");
+        }
+
+        // Check permissions - only admins/owners can update
+        User user = userRepository.findByUsername(username).orElse(null);
+        if (!hasRole(user, item.getGroup(), GroupRole.OWNER, GroupRole.ADMIN)) {
+            throw new IllegalArgumentException("Only admins/owners can update calendar items");
+        }
+
+        // Update the item
+        item.setTitle(title);
+        item.setDescription(description);
+        item.setStartAt(startAt);
+        item.setEndAt(endAt);
+
+        return repository.save(item);
+    }
 }
+

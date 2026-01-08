@@ -29,4 +29,12 @@ public interface CalendarService {
 
     // Nieuwe methode: alle items voor een groep
     List<CalendarItem> findAllForGroup(UUID groupId);
+
+    CalendarItem updateForGroup(UUID itemId,
+                                UUID groupId,
+                                String username,
+                                @NotBlank String title,
+                                @NotBlank String description,
+                                @NotNull Instant startAt,
+                                @NotNull Instant endAt);
 }

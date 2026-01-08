@@ -65,4 +65,15 @@ public class PollController {
         pollService.vote(pollId, request.getOptionId(), authentication.getName());
         return ResponseEntity.ok().build();
     }
+
+    @PutMapping("/{pollId}")
+    public ResponseEntity<PollResponse> updatePoll(
+            @PathVariable UUID groupId,
+            @PathVariable UUID pollId,
+            @RequestBody CreatePollRequest request,
+            Authentication authentication) {
+        Poll poll = pollService.updatePoll(pollId, authentication.getName(), request);
+        PollVote userVote = pollService.getUserVote(poll.getId(), authentication.getName());
+        return ResponseEntity.ok(PollResponse.from(poll, userVote));
+    }
 }
