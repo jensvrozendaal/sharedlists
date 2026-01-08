@@ -13,6 +13,9 @@ import java.util.UUID;
 @Getter
 @Entity
 @Table(name = "polls")
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "poll_type", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorValue("POLL")
 public class Poll {
 
     @Id

@@ -14,6 +14,7 @@ import java.util.UUID;
 @Getter
 @Entity
 @Table(name = "calendar_polls")
+@DiscriminatorValue("CALENDAR_POLL")
 public class CalendarPoll extends Poll {
 
     @Column(name = "calendar_description", columnDefinition = "TEXT")
