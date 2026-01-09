@@ -15,6 +15,9 @@ variables:
   IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
   DOCKER_HOST: "tcp://docker:2375"
   DOCKER_TLS_CERTDIR: ""
+  DB_URL: "jdbc:postgresql://panel.jensvanrozendaal.nl:5432/sharedlists_db"
+  DB_USERNAME: "${DB_USERNAME}"
+  DB_PASSWORD: "${DB_PASSWORD}"
 
 cache:
   key: "shared-gradle-cache"
