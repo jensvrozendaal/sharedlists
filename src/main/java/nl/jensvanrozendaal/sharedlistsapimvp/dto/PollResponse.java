@@ -33,7 +33,7 @@ public class PollResponse {
         response.setCreatedByUserId(poll.getCreatedBy().getId());
         response.setOptions(poll.getOptions().stream()
                 .map(PollOptionResponse::from)
-                .collect(Collectors.toList()));
+                .toList());
         if (userVote != null) {
             response.setUserVoteOptionId(userVote.getOption().getId());
         }

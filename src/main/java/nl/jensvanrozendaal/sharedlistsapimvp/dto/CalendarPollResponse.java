@@ -37,7 +37,7 @@ public class CalendarPollResponse {
         response.setCreatedByUserId(poll.getCreatedBy().getId());
         response.setOptions(poll.getOptions().stream()
                 .map(CalendarPollOptionResponse::from)
-                .collect(Collectors.toList()));
+                .toList());
         if (userVote != null) {
             response.setUserVoteOptionId(userVote.getOption().getId());
         }

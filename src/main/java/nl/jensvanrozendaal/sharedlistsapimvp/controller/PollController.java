@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/groups/{groupId}/polls")
@@ -52,7 +51,7 @@ public class PollController {
         String username = authentication.getName();
         List<PollResponse> responses = polls.stream()
                 .map(poll -> PollResponse.from(poll, pollService.getUserVote(poll.getId(), username)))
-                .collect(Collectors.toList());
+                .toList();
         return ResponseEntity.ok(responses);
     }
 

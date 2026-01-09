@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/groups/{groupId}/calendar-polls")
@@ -57,7 +56,7 @@ public class CalendarPollController {
         String username = authentication.getName();
         List<CalendarPollResponse> responses = polls.stream()
                 .map(poll -> CalendarPollResponse.from(poll, pollService.getUserVote(poll.getId(), username)))
-                .collect(Collectors.toList());
+                .toList();
         return ResponseEntity.ok(responses);
     }
 

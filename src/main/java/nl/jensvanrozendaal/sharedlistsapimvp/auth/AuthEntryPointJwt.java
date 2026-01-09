@@ -39,47 +39,63 @@ public class AuthEntryPointJwt implements AuthenticationEntryPoint {
         String path = request.getRequestURI();
         String method = request.getMethod();
 
-        boolean matched = false;
+        boolean matched = findMatchingHandler(request, path, method);
 
+        sendAppropriateError(response, path, method, matched);
+    }
+
+    private boolean findMatchingHandler(HttpServletRequest request, String path, String method) {
         for (RequestMappingHandlerMapping mapping : handlerMappings) {
-            try {
-                HandlerExecutionChain chain = mapping.getHandler(request);
-                if (chain != null) {
-                    Object handler = chain.getHandler();
-
-                    // Only consider handlers that belong to the application's base package as real endpoints.
-                    boolean isAppHandler = false;
-                    if (handler instanceof HandlerMethod hm) {
-                        Class<?> beanType = hm.getBeanType();
-                        String pkg = (beanType.getPackage() != null) ? beanType.getPackage().getName() : "";
-                        if (pkg.startsWith(APP_BASE_PACKAGE)) {
-                            isAppHandler = true;
-                        }
-                    } else {
-                        // for non-HandlerMethod handlers, check class package name
-                        String name = handler.getClass().getName();
-                        if (name != null && name.startsWith(APP_BASE_PACKAGE)) {
-                            isAppHandler = true;
-                        }
-                    }
-
-                    if (!isAppHandler) {
-                        logger.trace("Ignoring non-application handler {} for request {} {}", handler, method, path);
-                        continue; // ignore framework or external handlers
-                    }
-
-                    matched = true;
-                    if (logger.isDebugEnabled()) {
-                        logger.debug("Mapping matched for path='{}' method='{}'. Handler: {}", path, method, handler);
-                    }
-                    break;
-                }
-            } catch (Exception e) {
-                // mapping.getHandler may throw when trying to match; ignore and continue with next mapping
-                logger.trace("Handler mapping {} threw when checking request {} {}: {}", mapping, method, path, e.toString());
+            Object handler = getHandlerFromMapping(mapping, request, path, method);
+            if (handler != null && isApplicationHandler(handler)) {
+                logMatchedHandler(path, method, handler);
+                return true;
             }
         }
+        return false;
+    }
 
+    private Object getHandlerFromMapping(RequestMappingHandlerMapping mapping, HttpServletRequest request, String path, String method) {
+        try {
+            HandlerExecutionChain chain = mapping.getHandler(request);
+            if (chain != null) {
+                return chain.getHandler();
+            }
+        } catch (Exception e) {
+            logger.trace("Handler mapping {} threw when checking request {} {}: {}", mapping, method, path, e.toString());
+        }
+        return null;
+    }
+
+    private boolean isApplicationHandler(Object handler) {
+        if (handler instanceof HandlerMethod hm) {
+            return isApplicationHandlerMethod(hm);
+        }
+        return isApplicationHandlerClass(handler);
+    }
+
+    private boolean isApplicationHandlerMethod(HandlerMethod hm) {
+        Class<?> beanType = hm.getBeanType();
+        String pkg = (beanType.getPackage() != null) ? beanType.getPackage().getName() : "";
+        return pkg.startsWith(APP_BASE_PACKAGE);
+    }
+
+    private boolean isApplicationHandlerClass(Object handler) {
+        String name = handler.getClass().getName();
+        boolean isApp = name.startsWith(APP_BASE_PACKAGE);
+        if (!isApp) {
+            logger.trace("Ignoring non-application handler {}", handler);
+        }
+        return isApp;
+    }
+
+    private void logMatchedHandler(String path, String method, Object handler) {
+        if (logger.isDebugEnabled()) {
+            logger.debug("Mapping matched for path='{}' method='{}'. Handler: {}", path, method, handler);
+        }
+    }
+
+    private void sendAppropriateError(HttpServletResponse response, String path, String method, boolean matched) throws IOException {
         if (!matched) {
             logger.debug("No matching controller mapping for path='{}' method='{}' -> returning 404", path, method);
             response.sendError(HttpServletResponse.SC_NOT_FOUND, "404 Not Found");

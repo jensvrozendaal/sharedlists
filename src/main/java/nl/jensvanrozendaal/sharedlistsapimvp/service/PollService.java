@@ -22,6 +22,7 @@ public class PollService {
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
     private final GroupMembershipRepository groupMembershipRepository;
+    private PollService self;
 
     public PollService(PollRepository pollRepository,
                        PollOptionRepository optionRepository,
@@ -35,6 +36,11 @@ public class PollService {
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
         this.groupMembershipRepository = groupMembershipRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setSelf(PollService self) {
+        this.self = self;
     }
 
     @Transactional
@@ -126,7 +132,7 @@ public class PollService {
 
     @Transactional
     public Poll updatePoll(UUID pollId, String username, CreatePollRequest req) {
-        Poll poll = getPollById(pollId);
+        Poll poll = self.getPollById(pollId);
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 

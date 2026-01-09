@@ -37,7 +37,6 @@ public class GroupServiceImpl implements GroupService {
         if (group.getUsers() == null) group.setUsers(new HashSet<>());
         group.getUsers().add(owner);
         Group saved = groupRepository.save(group);
-        if (saved == null) saved = group;
         // Voeg GroupMembership toe voor creator als OWNER
         GroupMembership membership = new GroupMembership();
         membership.setUser(owner);
@@ -54,12 +53,10 @@ public class GroupServiceImpl implements GroupService {
         if (group.getUsers() == null) group.setUsers(new HashSet<>());
         group.getUsers().add(user);
         Group saved = groupRepository.save(group);
-        if (saved == null) saved = group;
         // Voeg GroupMembership toe voor user als USER (indien nog niet lid)
         try {
             Optional<GroupMembership> repoResult = groupMembershipRepository.findByUserAndGroup(user, saved);
-            boolean already = repoResult != null && repoResult.isPresent();
-            if (!already) {
+            if (repoResult.isEmpty()) {
                 GroupMembership membership = new GroupMembership();
                 membership.setUser(user);
                 membership.setGroup(saved);

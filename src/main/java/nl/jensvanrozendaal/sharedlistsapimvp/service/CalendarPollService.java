@@ -19,11 +19,11 @@ public class CalendarPollService {
 
     private final CalendarPollRepository calendarPollRepository;
     private final PollOptionRepository optionRepository;
-    private final PollVoteRepository voteRepository;
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
     private final CalendarItemJpaRepository calendarItemRepository;
     private final GroupMembershipRepository groupMembershipRepository;
+    private CalendarPollService self;
 
     public CalendarPollService(CalendarPollRepository calendarPollRepository,
                                PollOptionRepository optionRepository,
@@ -34,11 +34,15 @@ public class CalendarPollService {
                                GroupMembershipRepository groupMembershipRepository) {
         this.calendarPollRepository = calendarPollRepository;
         this.optionRepository = optionRepository;
-        this.voteRepository = voteRepository;
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
         this.calendarItemRepository = calendarItemRepository;
         this.groupMembershipRepository = groupMembershipRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setSelf(CalendarPollService self) {
+        this.self = self;
     }
 
     @Transactional
@@ -84,7 +88,7 @@ public class CalendarPollService {
      */
     @Transactional
     public CalendarItem convertToCalendarItem(UUID pollId, String username) {
-        CalendarPoll poll = getCalendarPollById(pollId);
+        CalendarPoll poll = self.getCalendarPollById(pollId);
 
         // Check if already converted
         if (poll.isConvertedToCalendar()) {
@@ -104,7 +108,7 @@ public class CalendarPollService {
      */
     @Transactional
     public CalendarItem convertOptionToCalendarItem(UUID pollId, UUID optionId, String username) {
-        CalendarPoll poll = getCalendarPollById(pollId);
+        CalendarPoll poll = self.getCalendarPollById(pollId);
 
         // Check if already converted
         if (poll.isConvertedToCalendar()) {
@@ -144,7 +148,7 @@ public class CalendarPollService {
      */
     @Transactional
     public CalendarPoll updateCalendarPoll(UUID pollId, String username, CreateCalendarPollRequest req) {
-        CalendarPoll poll = getCalendarPollById(pollId);
+        CalendarPoll poll = self.getCalendarPollById(pollId);
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
