@@ -50,7 +50,7 @@ class PollControllerTest {
         poll.addOption(opt);
 
         when(pollService.createPoll(eq(groupId), eq("alice"), any())).thenReturn(poll);
-        when(pollService.getUserVote(eq(poll.getId()), eq("alice"))).thenReturn(null);
+        when(pollService.getUserVote(poll.getId(), "alice")).thenReturn(null);
 
         ResponseEntity<?> resp = controller.createPoll(groupId, req, auth);
         assertThat(resp.getStatusCode().is2xxSuccessful()).isTrue();
@@ -70,7 +70,7 @@ class PollControllerTest {
         poll.addOption(opt);
 
         when(pollService.getPollById(pollId)).thenReturn(poll);
-        when(pollService.getUserVote(eq(pollId), eq("alice"))).thenReturn(null);
+        when(pollService.getUserVote(pollId, "alice")).thenReturn(null);
 
         ResponseEntity<?> resp = controller.getPoll(groupId, pollId, auth);
         assertThat(resp.getStatusCode().is2xxSuccessful()).isTrue();
@@ -88,7 +88,7 @@ class PollControllerTest {
         opt.setId(UUID.randomUUID());
         poll.addOption(opt);
 
-        when(pollService.getPollsByGroup(eq(groupId))).thenReturn(List.of(poll));
+        when(pollService.getPollsByGroup(groupId)).thenReturn(List.of(poll));
         when(pollService.getUserVote(any(UUID.class), eq("alice"))).thenReturn(null);
 
         ResponseEntity<?> resp = controller.getPollsByGroup(groupId, auth);
@@ -104,6 +104,6 @@ class PollControllerTest {
 
         ResponseEntity<Void> resp = controller.vote(groupId, pollId, req, auth);
         assertThat(resp.getStatusCode().is2xxSuccessful()).isTrue();
-        Mockito.verify(pollService).vote(eq(pollId), eq(req.getOptionId()), eq("alice"));
+        Mockito.verify(pollService).vote(pollId, req.getOptionId(), "alice");
     }
 }

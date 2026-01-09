@@ -4,6 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.*;
 import nl.jensvanrozendaal.sharedlistsapimvp.dto.CreatePollRequest;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,8 +40,8 @@ public class PollService {
         this.groupMembershipRepository = groupMembershipRepository;
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
-    public void setSelf(PollService self) {
+    @Autowired
+    public void setSelf(@Lazy PollService self) {
         this.self = self;
     }
 

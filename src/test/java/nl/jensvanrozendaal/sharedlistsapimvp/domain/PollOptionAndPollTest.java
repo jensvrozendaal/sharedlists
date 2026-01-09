@@ -9,7 +9,7 @@ class PollOptionAndPollTest {
     @Test
     void voteCount_reflects_votes_list_size() {
         PollOption option = new PollOption("opt");
-        assertThat(option.getVoteCount()).isEqualTo(0);
+        assertThat(option.getVoteCount()).isZero();
         // simulate votes
         PollVote v1 = new PollVote();
         PollVote v2 = new PollVote();
