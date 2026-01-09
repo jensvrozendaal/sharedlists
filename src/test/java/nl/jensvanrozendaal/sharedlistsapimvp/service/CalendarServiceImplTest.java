@@ -37,6 +37,8 @@ class CalendarServiceImplTest {
     private UserRepository userRepository;
     @Mock
     private GroupRepository groupRepository;
+    @Mock
+    private nl.jensvanrozendaal.sharedlistsapimvp.repository.GroupMembershipRepository groupMembershipRepository;
 
     @InjectMocks
     private CalendarServiceImpl service;
@@ -261,5 +263,67 @@ class CalendarServiceImplTest {
         when(repository.findAll()).thenReturn(List.of(new CalendarItem()));
         assertThat(service.findAll()).hasSize(1);
         verify(repository).findAll();
+    }
+
+    @Test
+    @DisplayName("updateForGroup() updates item when user has permission")
+    void updateForGroup_happy_path() {
+        UUID itemId = UUID.randomUUID();
+        UUID groupId = UUID.randomUUID();
+        String username = "testuser";
+
+        Group group = new Group();
+        group.setId(groupId);
+
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setUsername(username);
+
+        nl.jensvanrozendaal.sharedlistsapimvp.domain.GroupMembership membership =
+                new nl.jensvanrozendaal.sharedlistsapimvp.domain.GroupMembership();
+        membership.setRole(nl.jensvanrozendaal.sharedlistsapimvp.domain.GroupRole.ADMIN);
+
+        CalendarItem existingItem = new CalendarItem(itemId, "Old", "OldD", now, later);
+        existingItem.setGroup(group);
+
+        when(repository.findById(itemId)).thenReturn(Optional.of(existingItem));
+        when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+        when(groupMembershipRepository.findByUserAndGroup(user, group)).thenReturn(Optional.of(membership));
+        when(repository.save(any(CalendarItem.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Instant newStart = now.plusSeconds(120);
+        Instant newEnd = later.plusSeconds(120);
+
+        CalendarItem result = service.updateForGroup(itemId, groupId, username, "New", "NewD", newStart, newEnd);
+
+        assertThat(result.getTitle()).isEqualTo("New");
+        assertThat(result.getDescription()).isEqualTo("NewD");
+        assertThat(result.getStartAt()).isEqualTo(newStart);
+        assertThat(result.getEndAt()).isEqualTo(newEnd);
+        verify(repository).save(existingItem);
+    }
+
+    @Test
+    @DisplayName("get() returns item when found")
+    void get_returns_item() {
+        UUID id = UUID.randomUUID();
+        CalendarItem item = new CalendarItem(id, "Title", "Desc", now, later);
+        when(repository.findById(id)).thenReturn(Optional.of(item));
+
+        CalendarItem result = service.get(id);
+
+        assertThat(result).isEqualTo(item);
+        verify(repository).findById(id);
+    }
+
+    @Test
+    @DisplayName("get() throws when item not found")
+    void get_throws_when_not_found() {
+        UUID id = UUID.randomUUID();
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.get(id))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Calendar item not found");
     }
 }

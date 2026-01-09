@@ -23,8 +23,8 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,12 +34,13 @@ class CalendarItemControllerTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private CalendarService calendarService;
     private GroupService groupService;
+    private UserRepository userRepository;
 
     @BeforeEach
     void setupAuth() {
         calendarService = Mockito.mock(CalendarService.class);
         groupService = Mockito.mock(GroupService.class);
-        UserRepository userRepository = Mockito.mock(UserRepository.class);
+        userRepository = Mockito.mock(UserRepository.class);
         CalendarItemController controller = new CalendarItemController(calendarService, groupService, userRepository);
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         // Support Java 8 time (Instant) serialization
@@ -99,5 +100,45 @@ class CalendarItemControllerTest {
 
         mockMvc.perform(get("/api/v1/groups/" + groupId + "/calendar/items"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void deleteItem_callsServiceAndReturnsOk() throws Exception {
+        UUID itemId = UUID.randomUUID();
+
+        mockMvc.perform(delete("/api/v1/calendar/items/" + itemId))
+                .andExpect(status().isOk());
+
+        verify(calendarService).delete(itemId);
+    }
+
+    @Test
+    void updateForGroup_updatesAndReturnsItem() throws Exception {
+        UUID groupId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+
+        CalendarItemRequest req = new CalendarItemRequest(
+                "Updated Title", "Updated Desc",
+                Instant.parse("2024-01-02T00:00:00Z"),
+                Instant.parse("2024-01-02T02:00:00Z")
+        );
+
+        CalendarItem updated = new CalendarItem(req.title(), req.description(), req.startAt(), req.endAt());
+        updated.setId(itemId);
+
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken("alice", "pw");
+
+        when(calendarService.updateForGroup(eq(itemId), eq(groupId), eq("alice"),
+                anyString(), anyString(), any(), any()))
+                .thenReturn(updated);
+
+        mockMvc.perform(put("/api/v1/groups/" + groupId + "/calendar/items/" + itemId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req))
+                        .principal(auth))
+                .andExpect(status().isOk());
+
+        verify(calendarService).updateForGroup(eq(itemId), eq(groupId), eq("alice"),
+                eq("Updated Title"), eq("Updated Desc"), any(), any());
     }
 }
