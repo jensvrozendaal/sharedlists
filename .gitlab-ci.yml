@@ -18,6 +18,7 @@ variables:
   DB_URL: "jdbc:postgresql://panel.jensvanrozendaal.nl:5432/sharedlists_db"
   DB_USERNAME: "${DB_USERNAME}"
   DB_PASSWORD: "${DB_PASSWORD}"
+  JWT_SECRET: "${JWT_SECRET}"
 
 cache:
   key: "shared-gradle-cache"
