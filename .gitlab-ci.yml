@@ -1,5 +1,6 @@
 stages:
   - build-test
+  - integration-test
   - sonar
   - push
   - deploy
@@ -28,7 +29,7 @@ cache:
     - .sonar/cache
 
 # -----------------------------------------
-# Build + Test
+# Build + Unit Tests
 # -----------------------------------------
 build_test:
   stage: build-test
@@ -47,13 +48,31 @@ build_test:
       - build/libs/*.jar
 
 # -----------------------------------------
+# Integration Tests (H2 in-memory database)
+# -----------------------------------------
+integration_test:
+  stage: integration-test
+  variables:
+    INTEGRATION_TEST_PROFILE: "local"
+  script:
+    - ./gradlew test --tests "*IntegrationTest" -Dspring.profiles.active=local --scan
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/*.xml
+    paths:
+      - build/reports/tests/test
+  needs: [ "build_test" ]
+  allow_failure: false
+
+# -----------------------------------------
 # SonarQube
 # -----------------------------------------
 sonar:
   stage: sonar
   script:
     - ./gradlew sonar
-  needs: ["build_test"]
+  needs: [ "build_test", "integration_test" ]
   allow_failure: true
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
@@ -74,7 +93,7 @@ docker_push:
     - docker push "$IMAGE"
     - docker tag "$IMAGE" "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
     - docker push "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:latest"
-  needs: ["build_test"]
+  needs: [ "build_test", "integration_test" ]
   rules:
     - if: $CI_COMMIT_BRANCH
 
@@ -90,7 +109,7 @@ deploy:
     DOCKER_HOST: unix:///var/run/docker.sock
     IMAGE: "${REGISTRY_HOST}:${REGISTRY_PORT}/${CI_PROJECT_NAME}:${CI_COMMIT_SHORT_SHA}"
     DEPLOY_COMPOSE_PATH: "/srv/sharedlists/backend/docker-compose.yaml"
-  needs: ["docker_push"]
+  needs: [ "docker_push" ]
   before_script:
     - echo "$REGISTRY_PASSWORD" | docker login "${REGISTRY_HOST}:${REGISTRY_PORT}" -u "$REGISTRY_USER" --password-stdin
   script:
