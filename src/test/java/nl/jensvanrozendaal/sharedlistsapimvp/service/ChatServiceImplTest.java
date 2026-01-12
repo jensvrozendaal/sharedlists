@@ -68,7 +68,7 @@ class ChatServiceImplTest {
         assertThat(response.groupId()).isEqualTo(groupId);
         verify(chatMessageRepository).save(any(ChatMessage.class));
     }
-
+    
     @Test
     void sendMessage_throwsWhenNotMember() {
         UUID groupId = UUID.randomUUID();

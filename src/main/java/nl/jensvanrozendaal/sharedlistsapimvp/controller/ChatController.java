@@ -6,6 +6,8 @@ import nl.jensvanrozendaal.sharedlistsapimvp.dto.ChatMessageResponse;
 import nl.jensvanrozendaal.sharedlistsapimvp.dto.SendMessageRequest;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.UserRepository;
 import nl.jensvanrozendaal.sharedlistsapimvp.service.ChatService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -21,6 +23,8 @@ import java.util.UUID;
 @RequestMapping("/api/v1/groups/{groupId}/chat")
 @Validated
 public class ChatController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ChatController.class);
 
     private final ChatService chatService;
     private final UserRepository userRepository;
@@ -42,6 +46,7 @@ public class ChatController {
     public ResponseEntity<ChatMessageResponse> sendMessage(
             @PathVariable UUID groupId,
             @Valid @RequestBody SendMessageRequest request) {
+        logger.info("Received message request for group {}: {}", groupId, request.content());
         ChatMessageResponse response = chatService.sendMessage(groupId, request.content(), currentUser());
         return ResponseEntity.ok(response);
     }
