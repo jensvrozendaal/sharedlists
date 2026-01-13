@@ -22,6 +22,9 @@ public class GroupServiceImpl implements GroupService {
     private final GroupMembershipRepository groupMembershipRepository;
     private final UserRepository userRepository;
     private final SecureRandom random = new SecureRandom();
+    private static final String errorMsg = "Je bent geen lid van deze groep";
+    private static final String errorUserNotFound = "Gebruiker niet gevonden";
+    private static final String errorUserNotMember = "Gebruiker is geen lid van deze groep";
 
     public GroupServiceImpl(GroupRepository groupRepository,
                             GroupMembershipRepository groupMembershipRepository,
@@ -107,7 +110,7 @@ public class GroupServiceImpl implements GroupService {
 
         // Check if requesting user is a member
         groupMembershipRepository.findByUserAndGroup(requestingUser, group)
-                .orElseThrow(() -> new IllegalArgumentException("Je bent geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorMsg));
 
         return groupMembershipRepository.findByGroup(group).stream()
                 .map(m -> new GroupMemberResponse(
@@ -124,15 +127,15 @@ public class GroupServiceImpl implements GroupService {
 
         // Get requesting user's membership
         GroupMembership requestingMembership = groupMembershipRepository.findByUserAndGroup(requestingUser, group)
-                .orElseThrow(() -> new IllegalArgumentException("Je bent geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorMsg));
 
         // Get target user
         User targetUser = userRepository.findById(targetUserId)
-                .orElseThrow(() -> new IllegalArgumentException("Gebruiker niet gevonden"));
+                .orElseThrow(() -> new IllegalArgumentException(errorUserNotFound));
 
         // Get target membership
         GroupMembership targetMembership = groupMembershipRepository.findByUserAndGroup(targetUser, group)
-                .orElseThrow(() -> new IllegalArgumentException("Gebruiker is geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorUserNotMember));
 
         GroupRole requestingRole = requestingMembership.getRole();
         GroupRole targetRole = targetMembership.getRole();
@@ -169,7 +172,7 @@ public class GroupServiceImpl implements GroupService {
 
         // Get requesting user's membership - must be OWNER
         GroupMembership requestingMembership = groupMembershipRepository.findByUserAndGroup(requestingUser, group)
-                .orElseThrow(() -> new IllegalArgumentException("Je bent geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorMsg));
 
         if (requestingMembership.getRole() != GroupRole.OWNER) {
             throw new IllegalArgumentException("Alleen de eigenaar kan leden promoveren naar admin");
@@ -177,11 +180,11 @@ public class GroupServiceImpl implements GroupService {
 
         // Get target user
         User targetUser = userRepository.findById(targetUserId)
-                .orElseThrow(() -> new IllegalArgumentException("Gebruiker niet gevonden"));
+                .orElseThrow(() -> new IllegalArgumentException(errorUserNotFound));
 
         // Get target membership
         GroupMembership targetMembership = groupMembershipRepository.findByUserAndGroup(targetUser, group)
-                .orElseThrow(() -> new IllegalArgumentException("Gebruiker is geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorUserNotMember));
 
         if (targetMembership.getRole() == GroupRole.OWNER) {
             throw new IllegalArgumentException("De eigenaar kan niet worden gepromoveerd");
@@ -201,7 +204,7 @@ public class GroupServiceImpl implements GroupService {
 
         // Get requesting user's membership - must be OWNER
         GroupMembership requestingMembership = groupMembershipRepository.findByUserAndGroup(requestingUser, group)
-                .orElseThrow(() -> new IllegalArgumentException("Je bent geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorMsg));
 
         if (requestingMembership.getRole() != GroupRole.OWNER) {
             throw new IllegalArgumentException("Alleen de eigenaar kan admins degraderen");
@@ -209,11 +212,11 @@ public class GroupServiceImpl implements GroupService {
 
         // Get target user
         User targetUser = userRepository.findById(targetUserId)
-                .orElseThrow(() -> new IllegalArgumentException("Gebruiker niet gevonden"));
+                .orElseThrow(() -> new IllegalArgumentException(errorUserNotFound));
 
         // Get target membership
         GroupMembership targetMembership = groupMembershipRepository.findByUserAndGroup(targetUser, group)
-                .orElseThrow(() -> new IllegalArgumentException("Gebruiker is geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorUserNotMember));
 
         if (targetMembership.getRole() != GroupRole.ADMIN) {
             throw new IllegalArgumentException("Gebruiker is geen admin");
@@ -229,7 +232,7 @@ public class GroupServiceImpl implements GroupService {
 
         // Get user's membership
         GroupMembership membership = groupMembershipRepository.findByUserAndGroup(user, group)
-                .orElseThrow(() -> new IllegalArgumentException("Je bent geen lid van deze groep"));
+                .orElseThrow(() -> new IllegalArgumentException(errorMsg));
 
         // Check if user is owner
         if (membership.getRole() == GroupRole.OWNER) {
