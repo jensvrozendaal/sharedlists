@@ -1,5 +1,6 @@
 package nl.jensvanrozendaal.sharedlistsapimvp.controller.auth;
 
+import jakarta.validation.Valid;
 import nl.jensvanrozendaal.sharedlistsapimvp.auth.JwtUtil;
 import nl.jensvanrozendaal.sharedlistsapimvp.auth.validation.PasswordValidator;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
@@ -36,7 +37,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<AuthResponse> authenticateUser(@RequestBody User user) {
+    public ResponseEntity<AuthResponse> authenticateUser(@Valid @RequestBody User user) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
@@ -53,7 +54,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<AuthResponse> registerUser(@RequestBody User user) {
+    public ResponseEntity<AuthResponse> registerUser(@Valid @RequestBody User user) {
         if (userRepository.existsByUsername(user.getUsername())) {
             throw new BadRequestException("Username is already taken");
         }

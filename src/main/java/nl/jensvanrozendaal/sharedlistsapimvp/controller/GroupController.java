@@ -1,6 +1,8 @@
 package nl.jensvanrozendaal.sharedlistsapimvp.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.Group;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
 import nl.jensvanrozendaal.sharedlistsapimvp.dto.GroupMemberResponse;
@@ -95,9 +97,17 @@ public class GroupController {
         return ResponseEntity.noContent().build();
     }
 
-    public record CreateGroupRequest(String name) {
+    public record CreateGroupRequest(
+            @NotBlank(message = "Group name is required")
+            @Size(min = 3, max = 100, message = "Group name must be between 3 and 100 characters")
+            String name
+    ) {
     }
 
-    public record JoinGroupRequest(String code) {
+    public record JoinGroupRequest(
+            @NotBlank(message = "Group code is required")
+            @Size(min = 6, max = 10, message = "Group code must be between 6 and 10 characters")
+            String code
+    ) {
     }
 }
