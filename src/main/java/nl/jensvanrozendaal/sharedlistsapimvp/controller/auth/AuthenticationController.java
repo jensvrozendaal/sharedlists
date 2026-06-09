@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import nl.jensvanrozendaal.sharedlistsapimvp.auth.JwtUtil;
 import nl.jensvanrozendaal.sharedlistsapimvp.auth.validation.PasswordValidator;
 import nl.jensvanrozendaal.sharedlistsapimvp.domain.User;
+import nl.jensvanrozendaal.sharedlistsapimvp.dto.LoginRequest;
+import nl.jensvanrozendaal.sharedlistsapimvp.dto.RegistrationRequest;
 import nl.jensvanrozendaal.sharedlistsapimvp.exception.BadRequestException;
 import nl.jensvanrozendaal.sharedlistsapimvp.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,12 +39,12 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<AuthResponse> authenticateUser(@Valid @RequestBody User user) {
+    public ResponseEntity<AuthResponse> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                            user.getUsername(),
-                            user.getPassword()
+                            loginRequest.username(),
+                            loginRequest.password()
                     )
             );
             final UserDetails userDetails = (UserDetails) authentication.getPrincipal();
@@ -54,18 +56,18 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<AuthResponse> registerUser(@Valid @RequestBody User user) {
-        if (userRepository.existsByUsername(user.getUsername())) {
+    public ResponseEntity<AuthResponse> registerUser(@Valid @RequestBody RegistrationRequest registrationRequest) {
+        if (userRepository.existsByUsername(registrationRequest.username())) {
             throw new BadRequestException("Username is already taken");
         }
 
         // Validate password before encoding
-        PasswordValidator.validatePassword(user.getPassword());
+        PasswordValidator.validatePassword(registrationRequest.password());
 
         final User newUser = new User(
                 null,
-                user.getUsername(),
-                passwordEncoder.encode(user.getPassword()),
+                registrationRequest.username(),
+                passwordEncoder.encode(registrationRequest.password()),
                 "ROLE_USER"
         );
         userRepository.save(newUser);

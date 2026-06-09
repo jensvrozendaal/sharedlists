@@ -1,4 +1,5 @@
  val jwtVersion = "0.13.0"
+val bucket4jVersion = "8.10.1"
 
 plugins {
     java
@@ -37,6 +38,8 @@ dependencies {
     implementation("com.h2database:h2")
     // Spring data rest
     implementation("org.springframework.boot:spring-boot-starter-data-rest")
+    // Bucket4j for rate limiting
+    implementation("com.bucket4j:bucket4j-core:$bucket4jVersion")
     // JWT dependencies:
     implementation("io.jsonwebtoken:jjwt-api:$jwtVersion")
     implementation("org.springframework.boot:spring-boot-starter-web-services")
