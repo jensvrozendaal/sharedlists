@@ -1,4 +1,4 @@
-val jwtVersion = "0.13.0"
+ val jwtVersion = "0.13.0"
 
 plugins {
     java

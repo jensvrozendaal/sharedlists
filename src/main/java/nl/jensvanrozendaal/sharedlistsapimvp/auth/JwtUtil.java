@@ -49,7 +49,7 @@ public class JwtUtil {
             Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token);
             return true;
         } catch (Exception e) {
-            log.error("Invalid JWT token", e);
+            log.debug("Invalid JWT token: {}", e.getMessage());
         }
         return false;
     }
